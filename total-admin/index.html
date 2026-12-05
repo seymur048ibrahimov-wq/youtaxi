@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Total Admin · GlobalAz · GO ROUTE · YouTaxi</title>
+<meta name="theme-color" content="#0B0B0D">
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" type="image/png" href="../favicon-32.png">
+<script type="importmap">
+{ "imports": {
+  "firebase/app": "https://www.gstatic.com/firebasejs/12.15.0/firebase-app.js",
+  "firebase/auth": "https://www.gstatic.com/firebasejs/12.15.0/firebase-auth.js",
+  "firebase/firestore": "https://www.gstatic.com/firebasejs/12.15.0/firebase-firestore.js"
+} }
+</script>
+<style>
+:root{--bg:#0B0B0D;--bg2:#141418;--bg3:#1C1C21;--ink:#F4F4F1;--mut:#A3A39D;--mut2:#6f6f69;--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.14);--ga:#FF5A1F;--gr:#7C5CFF;--yt:#FFC20E;--g:#22C55E;--r:#EF4444}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--bg3);border:1px solid var(--line2);border-radius:10px;padding:9px 11px;outline:none;width:100%}
+input:focus,select:focus,textarea:focus{border-color:var(--yt)}select option{color:#000}
+.hidden{display:none!important}a{color:var(--yt)}
+#login{min-height:100vh;display:grid;place-items:center;padding:20px}
+.lbox{width:100%;max-width:380px;background:var(--bg2);border:1px solid var(--line);border-radius:20px;padding:26px}
+.lbox h1{text-align:center;margin:0 0 4px}
+header{position:sticky;top:0;z-index:20;background:rgba(11,11,13,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px;padding:10px 16px;flex-wrap:wrap}
+header .lg{font-weight:900;font-size:18px;margin-right:10px}header .lg span{background:linear-gradient(90deg,var(--ga),var(--gr),var(--yt));-webkit-background-clip:text;background-clip:text;color:transparent}
+.tab{padding:8px 13px;border-radius:20px;color:var(--mut);font-weight:600}
+.tab.on{background:var(--bg3);color:var(--ink)}
+header .sp{flex:1}
+main{max-width:1280px;margin:0 auto;padding:18px 16px 60px}
+h2{margin:0 0 14px;font-size:22px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-bottom:16px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px}
+.card{background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
+.card h3{margin:0 0 12px;font-size:16px;display:flex;align-items:center;gap:8px}
+.app{border-top:3px solid var(--c)}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--c);display:inline-block}
+.kpi{background:var(--bg3);border-radius:14px;padding:12px}
+.kpi span{color:var(--mut);font-size:12.5px}.kpi b{display:block;font-size:22px;margin-top:2px}.kpi small{color:var(--mut2)}
+.k3{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mut);font-size:12.5px;font-weight:600;white-space:nowrap}
+.tw{overflow:auto}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:10px;background:var(--yt);color:#1a1300;font-weight:700;white-space:nowrap}
+.btn.s{background:var(--bg3);color:var(--ink);border:1px solid var(--line2)}.btn.r{background:var(--r);color:#fff}.btn.g{background:var(--g);color:#fff}.btn.sm{padding:6px 10px;font-size:12.5px}.btn:disabled{opacity:.5}
+.bd{display:inline-block;padding:2px 9px;border-radius:20px;font-size:12px;font-weight:600;background:var(--bg3);color:var(--mut);white-space:nowrap}
+.bd.g{background:rgba(34,197,94,.15);color:#4ade80}.bd.r{background:rgba(239,68,68,.15);color:#f87171}.bd.y{background:rgba(255,194,14,.15);color:var(--yt)}
+.mut{color:var(--mut)}label{display:block;color:var(--mut);font-size:12.5px;margin:10px 0 4px}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1;min-width:160px}
+.chk{display:flex;gap:8px;align-items:center;color:var(--ink)}.chk input{width:auto}
+.flow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px;background:var(--bg3);border-radius:14px;margin:10px 0}
+.flow .st{padding:8px 12px;border-radius:12px;background:var(--bg2);border:1px solid var(--line2);font-weight:600}
+.lnk{display:flex;flex-direction:column;gap:8px}
+.lnk a{display:flex;align-items:center;gap:10px;padding:12px;border-radius:12px;background:var(--bg3);color:var(--ink);text-decoration:none;font-weight:600}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#26262b;border:1px solid var(--line2);padding:10px 16px;border-radius:12px;opacity:0;transition:.25s;pointer-events:none;z-index:80;max-width:90vw}#toast.on{opacity:1}
+</style>
+</head>
+<body>
+<div id="login" class="hidden"><div class="lbox">
+  <h1>Total Admin</h1><p class="mut" style="text-align:center;margin:0 0 16px">GlobalAz · GO ROUTE · YouTaxi</p>
+  <label>E-poçt</label><input id="lE" type="email" autocomplete="username"><label>Parol</label><input id="lP" type="password" autocomplete="current-password">
+  <div id="lErr" style="color:#f87171;min-height:20px;margin-top:8px"></div>
+  <button class="btn" id="lGo" style="width:100%;justify-content:center;padding:12px">Daxil ol</button>
+  <button class="btn s" id="lG" style="width:100%;justify-content:center;padding:12px;margin-top:8px">Google ilə daxil ol</button>
+</div></div>
+<div id="app" class="hidden">
+  <header><div class="lg"><span>Total Admin</span></div><div id="tabs" style="display:flex;gap:4px;flex-wrap:wrap"></div><div class="sp"></div><span class="mut" id="meE"></span><button class="btn s sm" id="out">Çıxış</button></header>
+  <main id="main"></main>
+</div>
+<div id="toast"></div>
+<script type="module">
+/* =====================================================================
+   TOTAL ADMIN — 3 biznesin ümumi idarəsi
+   • YouTaxi + GO ROUTE: Firebase "bkaugo" layihəsi (admins/{uid} ilə giriş)
+   • GlobalAz: Render serveri API-si (admin parolu → x-token)
+   • Kampaniyalar: bir tətbiqdə alış → digər tətbiqdə hədiyyə (məs. GlobalAz-da pizza → YouTaxi-də pulsuz gediş)
+   ===================================================================== */
+import { initializeApp } from "firebase/app";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, signOut } from "firebase/auth";
+import { getFirestore, doc, getDoc, getDocs, setDoc, updateDoc, collection, onSnapshot, query, where, limit, orderBy, writeBatch } from "firebase/firestore";
+
+const fbApp = initializeApp({ apiKey: "AIzaSyBQIDfObXpxNa1hVAYDmigSi9u49y_BJQc", authDomain: "bkaugo.firebaseapp.com", projectId: "bkaugo", storageBucket: "bkaugo.firebasestorage.app", messagingSenderId: "568740538737", appId: "1:568740538737:web:9b2ab40d0b728789a1aed0" }, "total-admin");
+const auth = getAuth(fbApp), db = getFirestore(fbApp);
+const GA_API = localStorage.getItem("taGaApi") || "https://globalaz.onrender.com";
+const LINKS = { yt: "../admin/", gr: "https://seymur048ibrahimov-wq.github.io/go-route-admin/", ga: "https://globalaz.onrender.com/admin" };
+const DAY = 86400000;
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+const money = (n) => (Math.round((+n || 0) * 100) / 100).toFixed(2);
+const fd = (ms) => ms ? new Date(ms).toLocaleString("az-AZ", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "—";
+const tms = (v) => !v ? 0 : typeof v === "number" ? v : v.toMillis ? v.toMillis() : v.seconds ? v.seconds * 1000 : Date.parse(v) || 0;
+const err = (e) => e && e.code === "permission-denied" ? "İcazə yoxdur (Firestore qaydaları / admins)" : (e && e.message) || String(e);
+function toast(t, ms) { const x = $("toast"); x.textContent = t; x.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => x.classList.remove("on"), ms || 2800); }
+const d0 = () => { const n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()).getTime(); };
+const m0 = () => { const n = new Date(); return new Date(n.getFullYear(), n.getMonth(), 1).getTime(); };
+
+const T = { page: "home", yt: { rides: [], drivers: [], pays: [], promos: [] }, gr: { orders: [], couriers: [], restaurants: 0, wds: [] }, ga: { ok: false, orders: [], camps: [], err: "" }, camps: [], unsub: [] };
+
+/* ---------------- Giriş ---------------- */
+$("lGo").onclick = async () => { $("lErr").textContent = ""; try { await signInWithEmailAndPassword(auth, $("lE").value.trim(), $("lP").value); } catch (e) { $("lErr").textContent = "E-poçt və ya parol yanlışdır"; } };
+$("lP").onkeydown = (e) => { if (e.key === "Enter") $("lGo").click(); };
+$("lG").onclick = async () => { try { await signInWithPopup(auth, new GoogleAuthProvider()); } catch (e) { $("lErr").textContent = err(e); } };
+$("out").onclick = () => signOut(auth);
+onAuthStateChanged(auth, async (u) => {
+  T.unsub.forEach((f) => f()); T.unsub = [];
+  if (!u) { $("app").classList.add("hidden"); $("login").classList.remove("hidden"); return; }
+  let ad = null; try { const d = await getDoc(doc(db, "admins", u.uid)); ad = d.exists() ? d.data() : null; } catch (e) {}
+  if (!ad || ad.active === false) { $("login").classList.remove("hidden"); $("app").classList.add("hidden"); $("lErr").innerHTML = `Admin icazəsi yoxdur.<br><small class="mut">UID: ${esc(u.uid)}</small>`; return; }
+  T.me = u; $("login").classList.add("hidden"); $("app").classList.remove("hidden"); $("meE").textContent = u.email || "";
+  start();
+});
+
+/* ---------------- Məlumat ---------------- */
+function start() {
+  const on = (q, f) => T.unsub.push(onSnapshot(q, f, (e) => console.warn(e)));
+  const since = Date.now() - 31 * DAY;
+  on(query(collection(db, "taxiRides"), where("createdAtMs", ">=", since)), (sn) => { T.yt.rides = sn.docs.map((d) => ({ id: d.id, ...d.data() })); paint(); });
+  on(collection(db, "taxiDriverProfiles"), (sn) => { T.yt.drivers = sn.docs.map((d) => ({ id: d.id, ...d.data() })); paint(); });
+  on(query(collection(db, "taxiWalletTx"), where("type", "==", "weekly_fee")), (sn) => { T.yt.pays = sn.docs.map((d) => d.data()); paint(); });
+  on(collection(db, "promoCampaigns"), (sn) => { T.camps = sn.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0)); paint(); });
+  on(query(collection(db, "orders"), orderBy("createdAt", "desc"), limit(600)), (sn) => { T.gr.orders = sn.docs.map((d) => ({ id: d.id, ...d.data() })); paint(); });
+  on(collection(db, "couriers"), (sn) => { T.gr.couriers = sn.docs.map((d) => ({ id: d.id, ...d.data() })); paint(); });
+  on(collection(db, "withdrawals"), (sn) => { T.gr.wds = sn.docs.map((d) => d.data()); paint(); });
+  getDocs(collection(db, "restaurants")).then((sn) => { T.gr.restaurants = sn.size; paint(); }).catch(() => {});
+  gaLoad();
+  go(location.hash.slice(1) || "home");
+}
+addEventListener("hashchange", () => go(location.hash.slice(1)));
+
+/* GlobalAz API */
+const gaTok = () => localStorage.getItem("taGaTok") || "";
+async function ga(path, opt) {
+  const r = await fetch(GA_API + path, { method: (opt && opt.method) || "GET", headers: { "content-type": "application/json", "x-token": gaTok() }, body: opt && opt.body ? JSON.stringify(opt.body) : undefined });
+  const j = await r.json().catch(() => ({}));
+  if (r.status === 401) { localStorage.removeItem("taGaTok"); T.ga.ok = false; throw new Error("GlobalAz girişi tələb olunur"); }
+  if (!r.ok) throw new Error(j.error || "GlobalAz xətası " + r.status);
+  return j;
+}
+async function gaLogin() {
+  const p = prompt("GlobalAz admin parolu:"); if (!p) return;
+  try { const r = await fetch(GA_API + "/api/login", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ password: p }) }); const j = await r.json(); if (!r.ok || !j.token) throw new Error(j.error || "Parol yanlışdır"); localStorage.setItem("taGaTok", j.token); toast("GlobalAz qoşuldu ✅"); gaLoad(); } catch (e) { toast(e.message.includes("fetch") ? "GlobalAz serverinə qoşulmaq olmadı (server yuxudadır və ya CORS yenilənməyib)" : e.message, 5000); }
+}
+async function gaLoad() {
+  if (!gaTok()) { T.ga.ok = false; T.ga.err = "Qoşulmayıb"; return paint(); }
+  try { const [o, c] = await Promise.all([ga("/api/orders"), ga("/api/admin/campaigns").catch(() => ({ list: [] }))]); T.ga.orders = o.list || []; T.ga.camps = c.list || []; T.ga.ok = true; T.ga.err = ""; }
+  catch (e) { T.ga.ok = false; T.ga.err = e.message.includes("fetch") ? "Serverə çatmaq olmadı" : e.message; }
+  paint();
+}
+
+/* ---------------- Naviqasiya ---------------- */
+const PAGES = [["home", "🏠 Ümumi"], ["camp", "🎁 Kampaniyalar"], ["yt", "🚕 YouTaxi"], ["gr", "🛵 GO ROUTE"], ["ga", "🛍️ GlobalAz"]];
+function go(p) { if (!PAGES.find((x) => x[0] === p)) p = "home"; T.page = p; if (location.hash.slice(1) !== p) history.replaceState(null, "", "#" + p); paint(true); }
+let pT = null;
+function paint(now) { clearTimeout(pT); if (now) return render(); pT = setTimeout(() => { if (T.page === "camp" && document.activeElement && ["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) return; render(); }, 200); }
+function render() {
+  $("tabs").innerHTML = PAGES.map(([k, t]) => `<button class="tab ${T.page === k ? "on" : ""}" data-t="${k}">${t}</button>`).join("");
+  $("tabs").querySelectorAll("[data-t]").forEach((b) => b.onclick = () => go(b.dataset.t));
+  $("main").innerHTML = { home: pHome, camp: pCamp, yt: pYt, gr: pGr, ga: pGa }[T.page]();
+  bind();
+}
+
+/* ---------------- Hesablamalar ---------------- */
+function ytStats(from) {
+  const R = T.yt.rides, comp = R.filter((r) => r.status === "completed" && (r.completedAtMs || 0) >= from);
+  return { rides: comp.length, orders: R.filter((r) => (r.createdAtMs || 0) >= from).length, gmv: comp.reduce((a, r) => a + (+r.finalPrice || +r.price || 0) + (+r.promoComp || +r.promoDiscount || 0), 0), fee: T.yt.pays.filter((p) => (p.createdAtMs || 0) >= from).reduce((a, p) => a + Math.abs(+p.amount || 0), 0), promo: comp.reduce((a, r) => a + (+r.promoDiscount || 0), 0), drivers: T.yt.drivers.filter((d) => d.approved).length, pending: T.yt.drivers.filter((d) => d.status === "pending").length, paid: T.yt.drivers.filter((d) => d.approved && (+d.paidUntilMs || 0) > Date.now()).length };
+}
+const grTotal = (o) => +o.totalAmount || +o.total || +o.totalPrice || 0;
+function grStats(from) {
+  const O = T.gr.orders.filter((o) => tms(o.createdAt || o.createdAtMs) >= from), del = O.filter((o) => o.status === "delivered");
+  return { orders: O.length, delivered: del.length, gmv: del.reduce((a, o) => a + grTotal(o), 0), cancelled: O.filter((o) => o.status === "cancelled").length, active: T.gr.orders.filter((o) => !["delivered", "cancelled", "rejected", "courier_not_found"].includes(o.status)).length, online: T.gr.couriers.filter((c) => c.status === "online" || c.online === true).length, couriers: T.gr.couriers.length, wds: T.gr.wds.filter((w) => w.status === "pending").length };
+}
+function gaStats(from) {
+  const O = T.ga.orders.filter((o) => Date.parse(o.date) >= from), ok = O.filter((o) => o.status !== "cancel");
+  return { orders: O.length, gmv: ok.reduce((a, o) => a + (+o.total || 0), 0), profit: ok.reduce((a, o) => a + (+o.total || 0) - (+o.cost || 0), 0), fresh: T.ga.orders.filter((o) => o.status === "new").length, cancel: O.filter((o) => o.status === "cancel").length, unpaid: T.ga.orders.filter((o) => o.status !== "cancel" && o.pay !== "paid").length };
+}
+const kpi = (t, v, s) => `<div class="kpi"><span>${t}</span><b>${v}</b>${s ? `<small>${s}</small>` : ""}</div>`;
+
+/* ---------------- Ümumi ---------------- */
+function pHome() {
+  const t0 = d0(), mm = m0(), y = ytStats(t0), yM = ytStats(mm), g = grStats(t0), gM = grStats(mm), a = gaStats(t0), aM = gaStats(mm);
+  const gaBox = T.ga.ok ? `<div class="k3">${kpi("Bu gün sifariş", a.orders, a.cancel + " ləğv")}${kpi("Bu gün satış", money(a.gmv) + " ₼")}${kpi("Bu ay satış", money(aM.gmv) + " ₼", "mənfəət ≈ " + money(aM.profit) + " ₼")}${kpi("Yeni (işlənməmiş)", a.fresh, a.unpaid + " ödənilməmiş")}</div>`
+    : `<p class="mut">GlobalAz qoşulmayıb: ${esc(T.ga.err)}</p><button class="btn sm" id="gaIn">GlobalAz-a qoşul</button>`;
+  return `<h2>Bu gün · ${new Date().toLocaleDateString("az-AZ", { weekday: "long", day: "numeric", month: "long" })}</h2>
+  <div class="grid">${kpi("YouTaxi gəliri (bu ay)", money(yM.fee) + " ₼", "həftəlik paketlər")}${kpi("GO ROUTE dövriyyə (bu ay)", money(gM.gmv) + " ₼", gM.delivered + " çatdırılma")}${kpi("GlobalAz satış (bu ay)", T.ga.ok ? money(aM.gmv) + " ₼" : "—", T.ga.ok ? aM.orders + " sifariş" : "qoşulmayıb")}${kpi("Aktiv kampaniya", T.camps.filter((c) => c.active).length, money(yM.promo) + " ₼ promo xərci (bu ay)")}</div>
+  <div class="cols">
+    <div class="card app" style="--c:var(--yt)"><h3><span class="dot"></span>YouTaxi <a class="btn s sm" style="margin-left:auto" href="${LINKS.yt}">Admin →</a></h3><div class="k3">${kpi("Bu gün səfər", y.rides, y.orders + " sifariş")}${kpi("Aktiv paketli sürücü", y.paid, y.drivers + " təsdiqli")}${kpi("Yoxlama gözləyir", y.pending, "sürücü müraciəti")}${kpi("Bu gün dövriyyə", money(y.gmv) + " ₼", "hamısı sürücülərə")}</div></div>
+    <div class="card app" style="--c:var(--gr)"><h3><span class="dot"></span>GO ROUTE <a class="btn s sm" style="margin-left:auto" href="${LINKS.gr}" target="_blank">Admin →</a></h3><div class="k3">${kpi("Bu gün sifariş", g.orders, g.delivered + " çatdırıldı · " + g.cancelled + " ləğv")}${kpi("Aktiv sifariş", g.active)}${kpi("Xəttdə kuryer", g.online, g.couriers + " kuryer · " + T.gr.restaurants + " restoran")}${kpi("Pul çıxarma gözləyir", g.wds)}</div></div>
+    <div class="card app" style="--c:var(--ga)"><h3><span class="dot"></span>GlobalAz <a class="btn s sm" style="margin-left:auto" href="${LINKS.ga}" target="_blank">Admin →</a></h3>${gaBox}</div>
+  </div>
+  <div class="card"><h3>🔗 Sürətli keçidlər</h3><div class="lnk" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))"><a href="${LINKS.yt}">🚕 YouTaxi admin</a><a href="${LINKS.gr}" target="_blank">🛵 GO ROUTE admin</a><a href="${LINKS.ga}" target="_blank">🛍️ GlobalAz admin</a><a href="#camp">🎁 Yeni kampaniya</a></div></div>`;
+}
+
+/* ---------------- Kampaniyalar ---------------- */
+const TRIG = { globalaz: "🛍️ GlobalAz-da sifariş", public: "📣 Hamıya açıq kod (banner)" };
+function campStats(c) {
+  const R = T.yt.rides.filter((r) => r.campaignId === c.id && r.status === "completed"), gac = T.ga.camps.find((x) => x.id === c.id);
+  return { used: R.length, cost: R.reduce((a, r) => a + (+r.promoDiscount || 0), 0), given: gac ? gac.givenN : null, left: gac ? gac.left : null };
+}
+function pCamp() {
+  const list = T.camps.map((c) => { const st = campStats(c), live = c.active && (!c.endsAtMs || c.endsAtMs > Date.now()); return `<tr><td><b>${esc(c.emoji || "🎁")} ${esc(c.title)}</b><br><small class="mut">${esc(c.text)}</small></td><td>${esc(TRIG[c.trigger] || c.trigger)}${c.kw && c.kw.length ? `<br><small class="mut">açar söz: ${esc(c.kw.join(", "))}</small>` : ""}${c.minTotal ? `<br><small class="mut">min. ${money(c.minTotal)} ₼</small>` : ""}</td><td>🚕 ${+c.percent >= 100 ? "Pulsuz gediş" : c.percent + "% endirim"}<br><small class="mut">max ${money(c.maxAzn)} ₼</small></td><td>${c.codesN || 0}${st.given != null ? ` · verilib ${st.given} · qalıb ${st.left}` : ""}${c.publicCode ? `<br><code>${esc(c.publicCode)}</code>` : ""}</td><td>${st.used} gediş<br><small class="mut">${money(st.cost)} ₼ xərc</small></td><td>${fd(c.startsAtMs)}<br>${c.endsAtMs ? fd(c.endsAtMs) : "∞"}</td><td><span class="bd ${live ? "g" : "r"}">${live ? "Aktiv" : "Dayandırılıb"}</span></td><td><button class="btn s sm" data-ct="${c.id}">${c.active ? "Dayandır" : "Aktiv et"}</button>${c.trigger === "globalaz" ? ` <button class="btn s sm" data-cm="${c.id}">+ kod</button>` : ""}</td></tr>`; }).join("");
+  return `<h2>Kampaniyalar</h2>
+  <div class="card"><h3>➕ Yeni kampaniya</h3>
+    <div class="flow"><span class="st">Müştəri <b id="fTr">GlobalAz-da</b> sifariş verir</span>→<span class="st">Şərt ödənir (açar söz / min. məbləğ)</span>→<span class="st">Avtomatik hədiyyə kodu alır</span>→<span class="st">🚕 YouTaxi-də pulsuz gediş</span></div>
+    <div class="row"><div><label>Başlıq (müştəri görür)</label><input id="cT" value="Pizza al — taksi bizdən! 🍕"></div><div><label>Emoji</label><input id="cE" value="🍕" maxlength="4"></div></div>
+    <label>Qısa izah</label><input id="cX" value="GlobalAz-da pizza sifariş et, YouTaxi-də 1 gediş pulsuz">
+    <div class="row"><div><label>Nə vaxt verilir?</label><select id="cTrig">${Object.entries(TRIG).map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}</select></div><div><label>Açar sözlər (vergüllə, boş = istənilən məhsul)</label><input id="cK" value="pizza, pitsa"></div><div><label>Minimum sifariş ₼ (0 = şərtsiz)</label><input id="cMin" type="number" value="0"></div></div>
+    <div class="row"><div><label>Hədiyyə: YouTaxi endirimi %</label><input id="cP" type="number" value="100"></div><div><label>Maksimum endirim ₼ (bir gediş)</label><input id="cMx" type="number" step="0.5" value="10"></div><div><label>Kod sayı (büdcə)</label><input id="cN" type="number" value="100"></div><div><label>Kodun etibarlılığı (gün)</label><input id="cV" type="number" value="30"></div></div>
+    <div class="row"><div><label>Başlama</label><input id="cS" type="date" value="${new Date(Date.now() + 4 * 3600000).toISOString().slice(0, 10)}"></div><div><label>Bitmə</label><input id="cEnd" type="date" value="${new Date(Date.now() + 30 * DAY).toISOString().slice(0, 10)}"></div><div><label>Bir müştəri neçə dəfə</label><input id="cU" type="number" value="1"></div></div>
+    <label class="chk"><input type="checkbox" id="cBan" checked> YouTaxi tətbiqində banner kimi göstər</label>
+    <p class="mut" id="cBud"></p>
+    <button class="btn" id="cGo">🚀 Kampaniyanı yarat</button></div>
+  <div class="card"><h3>Kampaniyalar ${T.ga.ok ? "" : '<span class="bd y">GlobalAz qoşulmayıb — statistikası görünmür</span> <button class="btn s sm" id="gaIn">Qoşul</button>'}</h3><div class="tw"><table><tr><th>Kampaniya</th><th>Şərt</th><th>Hədiyyə</th><th>Kodlar</th><th>İstifadə</th><th>Müddət</th><th>Status</th><th></th></tr>${list || `<tr><td colspan="8" class="mut">Hələ kampaniya yoxdur</td></tr>`}</table></div>
+  <p class="mut">Necə işləyir: kodlar YouTaxi-də (taxiPromos) yaradılır və GlobalAz serverinə hovuz kimi göndərilir. Şərtə uyğun sifariş verən müştəriyə hovuzdan 1 kod ayrılır. Kod sifariş təsdiqlənəndən sonra “Sifarişlərim”də görünür, sifariş ləğv olunsa hovuza qayıdır. Sürücü tam qiyməti alır — endirimi şirkət ödəyir (YouTaxi admin → Onlayn ödənişlər → Promo kompensasiyası).</p></div>`;
+}
+const rnd = (n) => { const A = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; let s = ""; const b = crypto.getRandomValues(new Uint8Array(n)); for (const x of b) s += A[x % A.length]; return s; };
+async function createCamp() {
+  const v = (id) => $(id).value.trim(), trig = $("cTrig").value, N = Math.max(1, Math.min(5000, parseInt(v("cN")) || 0)), pct = Math.min(100, Math.max(1, +v("cP") || 100)), mx = Math.max(0, +v("cMx") || 0);
+  const start = new Date(v("cS") + "T00:00:00+04:00").getTime(), end = new Date(v("cEnd") + "T23:59:59+04:00").getTime(), valid = Math.max(1, parseInt(v("cV")) || 30);
+  if (!v("cT")) return toast("Başlıq yazın"); if (!(end > start)) return toast("Tarixləri yoxlayın");
+  if (trig === "globalaz" && !T.ga.ok) { toast("Əvvəlcə GlobalAz-a qoşulun"); return gaLogin(); }
+  const id = "cmp" + Date.now().toString(36), kw = v("cK").split(",").map((x) => x.trim()).filter(Boolean), exp = end + valid * DAY;
+  if (!confirm(`${trig === "public" ? "1 ümumi kod (" + N + " istifadə)" : N + " kod"} yaradılacaq. Maksimum büdcə: ${money(N * mx)} ₼. Davam edilsin?`)) return;
+  $("cGo").disabled = true; $("cGo").textContent = "Yaradılır…";
+  try {
+    const base = { title: v("cT"), percent: pct, maxAzn: mx, perUser: 1, uses: 0, usedBy: {}, active: true, campaignId: id, source: "total-admin", startsAtMs: start, expiresAtMs: exp, createdAtMs: Date.now(), createdBy: T.me.email || "" };
+    let codes = [], publicCode = "";
+    if (trig === "public") { publicCode = (v("cE") === "🍕" ? "PIZZA" : "YT") + rnd(4); await setDoc(doc(db, "taxiPromos", publicCode), { ...base, maxUses: N }); }
+    else {
+      for (let i = 0; i < N; i++) codes.push("YT-" + rnd(6));
+      for (let i = 0; i < codes.length; i += 400) { const b = writeBatch(db); codes.slice(i, i + 400).forEach((c) => b.set(doc(db, "taxiPromos", c), { ...base, maxUses: 1 })); await b.commit(); }
+    }
+    await setDoc(doc(db, "promoCampaigns", id), { title: v("cT"), text: v("cX"), emoji: v("cE") || "🎁", trigger: trig, kw, minTotal: +v("cMin") || 0, percent: pct, maxAzn: mx, codesN: N, publicCode, apps: $("cBan").checked ? ["youtaxi", trig] : [trig], active: true, startsAtMs: start, endsAtMs: end, codeValidDays: valid, createdAtMs: Date.now(), createdBy: T.me.email || "" });
+    if (trig === "globalaz") await ga("/api/admin/campaigns/" + id, { method: "PUT", body: { title: v("cT"), text: v("cX"), rewardText: `YouTaxi-də ${pct >= 100 ? "1 pulsuz gediş" : pct + "% endirim"} (max ${money(mx)} ₼). Kodu YouTaxi-də “Promo kod” bölməsinə yazın.`, emoji: v("cE"), app: "youtaxi", link: "https://seymur048ibrahimov-wq.github.io/youtaxi/", kw, minTotal: +v("cMin") || 0, perUser: Math.max(1, parseInt(v("cU")) || 1), start, end, on: true, addCodes: codes } });
+    toast("Kampaniya yaradıldı ✅" + (publicCode ? " Kod: " + publicCode : ""), 5000); gaLoad();
+  } catch (e) { toast(err(e), 6000); }
+  finally { if ($("cGo")) { $("cGo").disabled = false; $("cGo").textContent = "🚀 Kampaniyanı yarat"; } }
+}
+async function toggleCamp(id) {
+  const c = T.camps.find((x) => x.id === id); if (!c) return; const on = !c.active;
+  try {
+    await updateDoc(doc(db, "promoCampaigns", id), { active: on });
+    if (c.trigger === "globalaz" && T.ga.ok) { const g = T.ga.camps.find((x) => x.id === id); if (g) await ga("/api/admin/campaigns/" + id, { method: "PUT", body: { ...g, on } }); }
+    if (c.publicCode) await updateDoc(doc(db, "taxiPromos", c.publicCode), { active: on });
+    toast(on ? "Aktiv edildi" : "Dayandırıldı — artıq verilmiş kodlar işləməyə davam edir"); gaLoad();
+  } catch (e) { toast(err(e), 5000); }
+}
+async function moreCodes(id) {
+  const c = T.camps.find((x) => x.id === id), g = T.ga.camps.find((x) => x.id === id); if (!c) return; if (!g) return toast("GlobalAz-a qoşulun");
+  const n = Math.min(5000, parseInt(prompt("Neçə kod əlavə olunsun?", "50")) || 0); if (!n) return;
+  try {
+    const codes = Array.from({ length: n }, () => "YT-" + rnd(6)), base = { title: c.title, percent: c.percent, maxAzn: c.maxAzn, perUser: 1, uses: 0, usedBy: {}, maxUses: 1, active: true, campaignId: id, source: "total-admin", startsAtMs: c.startsAtMs || 0, expiresAtMs: (c.endsAtMs || Date.now()) + (c.codeValidDays || 30) * DAY, createdAtMs: Date.now() };
+    for (let i = 0; i < codes.length; i += 400) { const b = writeBatch(db); codes.slice(i, i + 400).forEach((k) => b.set(doc(db, "taxiPromos", k), base)); await b.commit(); }
+    await ga("/api/admin/campaigns/" + id, { method: "PUT", body: { ...g, addCodes: codes } });
+    await updateDoc(doc(db, "promoCampaigns", id), { codesN: (c.codesN || 0) + n }); toast(n + " kod əlavə olundu"); gaLoad();
+  } catch (e) { toast(err(e), 5000); }
+}
+
+/* ---------------- Tətbiq səhifələri ---------------- */
+function pYt() {
+  const R = T.yt.rides.slice().sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0)).slice(0, 25), w = ytStats(d0() - ((new Date().getDay() + 6) % 7) * DAY), m = ytStats(m0());
+  return `<h2>🚕 YouTaxi <a class="btn sm" href="${LINKS.yt}">Tam admin panel →</a></h2><div class="grid">${kpi("Paket gəliri (bu həftə)", money(w.fee) + " ₼")}${kpi("Paket gəliri (bu ay)", money(m.fee) + " ₼")}${kpi("Səfər (bu ay)", m.rides)}${kpi("Dövriyyə (bu ay)", money(m.gmv) + " ₼", "sürücülərə gedir")}${kpi("Promo xərci (bu ay)", money(m.promo) + " ₼")}${kpi("Sürücülər", m.drivers, m.paid + " aktiv paket · " + m.pending + " gözləyir")}</div>
+  <div class="card"><h3>Son sifarişlər</h3><div class="tw"><table><tr><th>Tarix</th><th>Müştəri</th><th>Marşrut</th><th>Qiymət</th><th>Status</th></tr>${R.map((r) => `<tr><td>${fd(r.createdAtMs)}</td><td>${esc(r.name)}</td><td>${esc(((r.pickup || {}).addr || "").split(",")[0])} → ${esc(((r.dropoff || {}).addr || "").split(",")[0])}</td><td>${money(r.finalPrice || r.price)} ₼${r.promoDiscount ? ` <span class="bd y">🎁 ${esc(r.promo)}</span>` : ""}</td><td>${esc(r.status)}</td></tr>`).join("")}</table></div></div>`;
+}
+function pGr() {
+  const s = grStats(d0()), m = grStats(m0()), O = T.gr.orders.slice(0, 30);
+  return `<h2>🛵 GO ROUTE <a class="btn sm" href="${LINKS.gr}" target="_blank">Tam admin panel →</a></h2><div class="grid">${kpi("Bu gün sifariş", s.orders, s.delivered + " çatdırıldı")}${kpi("Aktiv sifariş", s.active)}${kpi("Dövriyyə (bu ay)", money(m.gmv) + " ₼", m.delivered + " çatdırılma")}${kpi("Xəttdə kuryer", s.online, s.couriers + " kuryer")}${kpi("Restoranlar", T.gr.restaurants)}${kpi("Pul çıxarma gözləyir", s.wds)}</div>
+  <div class="card"><h3>Son sifarişlər</h3><div class="tw"><table><tr><th>Tarix</th><th>Müştəri</th><th>Restoran</th><th>Məbləğ</th><th>Status</th></tr>${O.map((o) => `<tr><td>${fd(tms(o.createdAt || o.createdAtMs))}</td><td>${esc(o.customerName || o.userName || o.name || "")}</td><td>${esc(o.restaurantName || o.restaurant || "")}</td><td>${money(grTotal(o))} ₼</td><td>${esc(o.status)}</td></tr>`).join("") || `<tr><td colspan="5" class="mut">Sifariş yoxdur və ya icazə yoxdur</td></tr>`}</table></div></div>`;
+}
+function pGa() {
+  if (!T.ga.ok) return `<h2>🛍️ GlobalAz</h2><div class="card"><p class="mut">GlobalAz serverinə qoşulmayıb (${esc(T.ga.err)}). Admin parolu ilə qoşulun — parol yalnız bu brauzerdə token kimi saxlanılır.</p><button class="btn" id="gaIn">GlobalAz-a qoşul</button></div>`;
+  const s = gaStats(d0()), m = gaStats(m0()), O = T.ga.orders.slice(0, 30), ST = { new: "Yeni", buy: "Alınır", ship: "Yolda", wh: "Anbarda", done: "Çatdırıldı", cancel: "Ləğv" };
+  return `<h2>🛍️ GlobalAz <a class="btn sm" href="${LINKS.ga}" target="_blank">Tam admin panel →</a> <button class="btn s sm" id="gaRe">↻ Yenilə</button></h2><div class="grid">${kpi("Bu gün sifariş", s.orders)}${kpi("Satış (bu ay)", money(m.gmv) + " ₼", m.orders + " sifariş")}${kpi("Mənfəət ≈ (bu ay)", money(m.profit) + " ₼", "satış − maya dəyəri")}${kpi("Yeni sifariş", s.fresh)}${kpi("Ödənilməmiş", s.unpaid)}</div>
+  <div class="card"><h3>Son sifarişlər</h3><div class="tw"><table><tr><th>Tarix</th><th>№</th><th>Müştəri</th><th>Məbləğ</th><th>Hədiyyə</th><th>Status</th></tr>${O.map((o) => `<tr><td>${fd(Date.parse(o.date))}</td><td>${esc(o.no)}</td><td>${esc(o.name)}<br><small class="mut">${esc(o.phone)}</small></td><td>${money(o.total)} ₼</td><td>${o.reward ? `<span class="bd ${o.reward.revoked ? "r" : "y"}">🎁 ${esc(o.reward.code)}</span>` : ""}</td><td>${esc(ST[o.status] || o.status)}</td></tr>`).join("")}</table></div></div>
+  <p class="mut">Server: ${esc(GA_API)} <button class="btn s sm" id="gaOut">GlobalAz-dan çıx</button></p>`;
+}
+function bind() {
+  const b = (id, f) => { const x = $(id); if (x) x.onclick = f; };
+  b("gaIn", gaLogin); b("gaRe", gaLoad); b("gaOut", () => { localStorage.removeItem("taGaTok"); gaLoad(); }); b("cGo", createCamp);
+  document.querySelectorAll("[data-ct]").forEach((x) => x.onclick = () => toggleCamp(x.dataset.ct));
+  document.querySelectorAll("[data-cm]").forEach((x) => x.onclick = () => moreCodes(x.dataset.cm));
+  const bud = () => { if ($("cBud")) $("cBud").textContent = `Maksimum büdcə: ${money((+$("cN").value || 0) * (+$("cMx").value || 0))} ₼ (bütün kodlar istifadə olunsa). Real xərc yalnız istifadə olunan gedişlər qədərdir.`; if ($("fTr")) $("fTr").parentNode.innerHTML = $("cTrig").value === "public" ? 'Müştəri <b id="fTr">banneri/kodu</b> görür' : 'Müştəri <b id="fTr">GlobalAz-da</b> sifariş verir'; };
+  ["cN", "cMx", "cTrig"].forEach((i) => { const x = $(i); if (x) x.oninput = x.onchange = bud; }); bud();
+}
+</script>
+</body>
+</html>

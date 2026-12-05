@@ -23,7 +23,8 @@
 { "imports": {
   "firebase/app": "https://www.gstatic.com/firebasejs/12.15.0/firebase-app.js",
   "firebase/auth": "https://www.gstatic.com/firebasejs/12.15.0/firebase-auth.js",
-  "firebase/firestore": "https://www.gstatic.com/firebasejs/12.15.0/firebase-firestore.js"
+  "firebase/firestore": "https://www.gstatic.com/firebasejs/12.15.0/firebase-firestore.js",
+  "firebase/functions": "https://www.gstatic.com/firebasejs/12.15.0/firebase-functions.js"
 } }
 </script>
 <style>
@@ -400,7 +401,7 @@ textarea.inp{height:auto;padding:12px 16px;min-height:80px}
 
 <div class="top">
   <button class="cbtn" id="menuBtn" aria-label="Menyu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
-  <div class="brand"><div class="wm" id="wm"><img src="icon-192.png" alt=""><span>Baku<b>Go</b></span></div><div class="rate-chip hidden" id="rateChip"><span class="dot"></span><span id="rateTxt">Tarif yüklənir…</span></div></div>
+  <div class="brand"><div class="wm" id="wm"><img src="icon-192.png" alt=""><span>You<b>Taxi</b></span></div><div class="rate-chip hidden" id="rateChip"><span class="dot"></span><span id="rateTxt">Tarif yüklənir…</span></div></div>
   <button class="cbtn" id="shareBtn" aria-label="Yerimi paylaş"><svg viewBox="0 0 24 24"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v14"/></svg></button>
 </div>
 <button class="mapnote hidden" id="mapNote">🔑 Google API problemi · yoxla</button>
@@ -514,7 +515,8 @@ textarea.inp{height:auto;padding:12px 16px;min-height:80px}
   <button class="mi" data-go="profile"><span class="e">👤</span>Profil</button>
   <button class="mi" data-go="history"><span class="e">🧾</span>Səfərlərim</button>
   <button class="mi" data-go="places"><span class="e">⭐</span>Ünvanlarım</button>
-  <button class="mi" data-go="pay"><span class="e">💳</span>Ödəniş üsulu</button>
+  <button class="mi" data-go="pay"><span class="e">💳</span>Ödəniş və kartlar</button>
+  <button class="mi" data-go="promo"><span class="e">🎁</span>Promo kodlar və kampaniyalar</button>
   <button class="mi" data-go="safety"><span class="e">🛡️</span>Təhlükəsizlik</button>
   <button class="mi" data-go="mapstyle"><span class="e">🌗</span>Xəritə: <span id="msT">Gecə</span></button>
   <button class="mi" data-go="install"><span class="e">📲</span>Tətbiqi quraşdır</button>
@@ -522,7 +524,7 @@ textarea.inp{height:auto;padding:12px 16px;min-height:80px}
   <button class="mi" data-go="support"><span class="e">💬</span>Dəstək</button>
   <button class="mi out" data-go="delacc" id="miDel"><span class="e">🗑️</span>Hesabı sil</button>
   <button class="mi out" data-go="logout" id="miOut"><span class="e">🚪</span>Çıxış</button>
-  <div class="dfoot">YouTaxi · v3.1 · <a class="lnk" href="privacy-policy.html" target="_blank">Gizlilik</a></div>
+  <div class="dfoot">YouTaxi · v4.0 · <a class="lnk" href="privacy-policy.html" target="_blank">Gizlilik</a></div>
 </nav>
 
 <div id="modalRoot"></div>
@@ -533,8 +535,9 @@ textarea.inp{height:auto;padding:12px 16px;min-height:80px}
    Firebase "npm install firebase" üslubunda import olunur (importmap → CDN).
    ===================================================================== */
 import { initializeApp } from "firebase/app";
-import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signInWithRedirect, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, updateProfile, signOut, deleteUser } from "firebase/auth";
-import { getFirestore, doc, getDoc, setDoc, addDoc, updateDoc, collection, onSnapshot, query, where, getDocs, serverTimestamp, limit, deleteDoc } from "firebase/firestore";
+import { getAuth, onAuthStateChanged, GoogleAuthProvider, OAuthProvider, signInWithPopup, signInWithRedirect, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, updateProfile, signOut, deleteUser } from "firebase/auth";
+import { getFirestore, doc, getDoc, setDoc, addDoc, updateDoc, collection, onSnapshot, query, where, getDocs, serverTimestamp, limit, deleteDoc, runTransaction } from "firebase/firestore";
+import { getFunctions, httpsCallable } from "firebase/functions";
 
 const firebaseConfig = {
   apiKey: "AIzaSyBQIDfObXpxNa1hVAYDmigSi9u49y_BJQc",
@@ -550,6 +553,10 @@ const GMAPS_KEY = "AIzaSyAQcVU7_ac2e73cMF__xd_t40Xu2kJchF4";
 const fbApp = initializeApp(firebaseConfig, "bakugo-taksi");
 const auth = getAuth(fbApp);
 const db = getFirestore(fbApp);
+/* App Store qaydası 4.8: Google ilə giriş varsa, Apple ilə giriş də olmalıdır (iOS/Mac-da göstərilir) */
+const IOS_LIKE = /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent);
+const fns = getFunctions(fbApp, "europe-west1");
+const callFn = async (name, data) => (await httpsCallable(fns, name)(data || {})).data;
 
 /* ---------------- Tariflər (Firestore: settings/taxi ilə dəyişdirilə bilər) ---------------- */
 const DEF = {
@@ -583,7 +590,7 @@ const BAKU = { lat: 40.4093, lng: 49.8671 };
 const S = {
   settings: JSON.parse(JSON.stringify(DEF)), me: null, prof: {}, pos: null, posAcc: 0,
   pick: null, drop: null, stops: [], cls: localStorage.getItem("bgtCls") || "eko",
-  pay: localStorage.getItem("bgtPay") || "cash", when: null, forWho: null, promo: null, note: "",
+  pay: localStorage.getItem("bgtPay") || "cash", payCard: localStorage.getItem("bgtPayCard") || "", when: null, forWho: null, promo: null, note: "",
   route: null, raining: false, ride: null, rideId: localStorage.getItem("bgtRide") || null, drivers: new Map(),
   view: "home", mapDark: localStorage.getItem("bgtMap") !== "day"
 };
@@ -753,10 +760,12 @@ function priceFor(cls, km, at) {
   const perKm = Math.round(base * r.factor * 100) / 100, kmN = Math.max(km, +st.minKm || 0);
   const full = Math.round(Math.max(kmN * perKm, +st.minFare || 0) * 10) / 10;
   const pct = Math.min(100, Math.max(0, +st.discountPct || 0));
-  let after = Math.round(full * (100 - pct) / 100 * 10) / 10;
-  if (S.promo) { let d = full * (S.promo.percent || 0) / 100; if (S.promo.maxAzn) d = Math.min(d, S.promo.maxAzn); after = Math.min(after, Math.max(0, Math.round((full - d) * 10) / 10)); }
-  const extra = extraFor(cls), disc = Math.round((full - after) * 10) / 10;
-  return { full, price: Math.round((after + extra) * 10) / 10, fullTotal: Math.round((full + extra) * 10) / 10, disc, extra, pct,
+  const after = Math.round(full * (100 - pct) / 100 * 10) / 10;
+  const extra = extraFor(cls), disc = Math.round((full - after) * 10) / 10, baseP = Math.round((after + extra) * 10) / 10;
+  /* Promo kod (kampaniya, pulsuz gediş): endirimli qiymətdən çıxılır. Sürücü tam məbləği alır — fərqi şirkət ödəyir (promoDiscount). */
+  let promoDisc = 0;
+  if (S.promo && (!S.promo.cls || !S.promo.cls.length || S.promo.cls.includes(cls.id))) { promoDisc = baseP * (S.promo.percent || 0) / 100; if (S.promo.maxAzn) promoDisc = Math.min(promoDisc, S.promo.maxAzn); promoDisc = Math.round(Math.min(baseP, promoDisc) * 10) / 10; }
+  return { full, price: Math.round((baseP - promoDisc) * 10) / 10, base: baseP, promoDisc, fullTotal: Math.round((full + extra) * 10) / 10, disc, extra, pct,
     rate: { type: r.type, perKm, perKmDisc: Math.round(perKm * (100 - pct)) / 100 }, surge: r.factor, parts: { kmN, perKm, base } };
 }
 function paintRate() {
@@ -1269,10 +1278,10 @@ function renderOpts(fresh) {
   $("orderPrice").textContent = "· " + money(p.price) + " ₼";
   $("orderBtn").firstChild.textContent = S.when ? "Planlaşdır " : (cls.name + " sifariş et ");
   $("orderBtn").disabled = false;
-  $("oPayT").textContent = S.pay === "card" ? "Kart (sürücüdə)" : "Nağd";
+  $("oPayT").textContent = payLabel();
   $("oWhenT").textContent = S.when ? new Date(S.when).toLocaleString("az-AZ", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "İndi";
   $("oForT").textContent = S.forWho ? S.forWho.name || "Başqası üçün" : "Özüm üçün";
-  $("oPromoT").textContent = S.promo ? S.promo.code + " (−" + S.promo.percent + "%)" : "Promo kod";
+  $("oPromoT").textContent = S.promo ? S.promo.code + (p.promoDisc ? " (−" + money(p.promoDisc) + " ₼)" : "") : "Promo kod";
   $("oNoteT").textContent = S.note ? "Qeyd ✓" : "Sürücüyə qeyd";
   $("howPrice").innerHTML = `ℹ️ ${esc(cls.name)}: ${money(p.price)} ₼ necə hesablandı?`;
   $("howPrice").onclick = () => priceInfo(cls, p);
@@ -1286,8 +1295,9 @@ function priceInfo(cls, p) {
   const surge = p.surge !== 1 ? ` (${p.rate.type === "rain" ? "yağış" : "pik saat"} ×${p.surge})` : "";
   modal("Qiymət necə hesablanır", `<div class="pi">
     ${row("Məsafə", p.full, `${P.kmN} km × ${money(P.perKm)} ₼${surge}`)}
-    ${p.disc ? row("Endirim −" + p.pct + "%", -p.disc, S.promo && p.pct < Math.round(p.disc / (p.full || 1) * 100) ? "Promo: " + S.promo.code : "") : ""}
+    ${p.disc ? row("Endirim −" + p.pct + "%", -p.disc) : ""}
     ${p.extra ? row("Əlavə xidmət", p.extra, "Böyük baqaj") : ""}
+    ${p.promoDisc ? row("🎁 Promo " + esc(S.promo.code), -p.promoDisc, S.promo.title || "") : ""}
     <div class="pir tot"><span>Cəmi</span><b>${money(p.price)} ₼</b></div></div>
     <p class="pin2">⏱ Sürücü gələndən sonra <b>${st.waitFree} dəqiqə pulsuz</b> gözləyir, sonra hər dəqiqə <b>${money(st.waitPerMin)} ₼</b>.<br>🔒 Qiymət sifariş anında sabitlənir — yolda tıxac olsa da dəyişmir.</p>`);
 }
@@ -1496,10 +1506,40 @@ function modal(title, html, onMount) {
 function closeModal() { $("modalRoot").innerHTML = ""; }
 
 /* Seçimlər */
-$("oPay").onclick = () => modal("Ödəniş üsulu", `<div class="cls">
+/* Ödəniş üsulu: nağd, onlayn kart (Epoint, saxlanmış kart), kart sürücüdə (POS) */
+S.cards = []; let cardsUnsub = null;
+function payLabel() { if (S.pay === "online") { const c = S.cards.find((x) => x.id === S.payCard); return c ? "Kart " + (c.last4 || "") : "Onlayn kart"; } return S.pay === "card" ? "Kart (sürücüdə)" : "Nağd"; }
+function watchCards() {
+  if (cardsUnsub) { cardsUnsub(); cardsUnsub = null; } S.cards = [];
+  if (!S.me) return;
+  cardsUnsub = onSnapshot(query(collection(db, "taxiCards"), where("uid", "==", S.me.uid), limit(10)), (sn) => {
+    S.cards = sn.docs.map((d) => ({ id: d.id, ...d.data() })).filter((c) => c.status === "active" && c.role !== "driver");
+    if (S.pay === "online" && !S.cards.find((c) => c.id === S.payCard)) { S.payCard = S.cards[0] ? S.cards[0].id : ""; if (!S.payCard) S.pay = "cash"; }
+    if (S.view === "opts") renderOpts();
+  }, () => {});
+}
+async function addCard() {
+  if (!(await needAuth())) return;
+  if (!S.settings.cardPayments) { toast("Onlayn kart ödənişi tezliklə aktiv olacaq", 3500); return; }
+  toast("Bankın təhlükəsiz səhifəsi açılır…");
+  try { const r = await callFn("taxiCardRegister", { role: "customer", back: location.href.split("?")[0] }); if (r && r.url) location.href = r.url; else toast("Bank cavab vermədi"); }
+  catch (e) { toast(e && e.code && String(e.code).startsWith("functions/") ? "Onlayn ödəniş xidməti hələ aktiv deyil" : fbErr(e), 4000); }
+}
+function payModal() {
+  const on = !!S.settings.cardPayments;
+  modal("Ödəniş üsulu", `<div class="cls">
   <button class="cl ${S.pay === "cash" ? "on" : ""}" data-p="cash"><span style="font-size:26px">💵</span><span class="t"><b>Nağd</b><small>Səfərin sonunda sürücüyə</small></span></button>
-  <button class="cl ${S.pay === "card" ? "on" : ""}" data-p="card"><span style="font-size:26px">💳</span><span class="t"><b>Kart (sürücüdə)</b><small>Sürücünün POS terminalı və ya köçürmə ilə</small></span></button></div>`,
-  () => document.querySelectorAll("[data-p]").forEach((b) => b.onclick = () => { S.pay = b.dataset.p; localStorage.setItem("bgtPay", S.pay); closeModal(); renderOpts(); }));
+  ${S.cards.map((c) => `<button class="cl ${S.pay === "online" && S.payCard === c.id ? "on" : ""}" data-p="online" data-c="${c.id}"><span style="font-size:26px">💳</span><span class="t"><b>${esc(c.mask || "Kart •••• " + (c.last4 || ""))}</b><small>Onlayn — səfər bitəndə kartdan avtomatik</small></span><span class="lnk" data-rm="${c.id}" style="color:var(--mut)">Sil</span></button>`).join("")}
+  <button class="cl" id="pAdd"><span style="font-size:26px">➕</span><span class="t"><b>Bank kartı əlavə et</b><small>${on ? "Visa / Mastercard — bankın təhlükəsiz səhifəsində" : "Tezliklə aktiv olacaq"}</small></span></button>
+  <button class="cl ${S.pay === "card" ? "on" : ""}" data-p="card"><span style="font-size:26px">🏧</span><span class="t"><b>Kart (sürücüdə)</b><small>Sürücünün POS terminalı və ya köçürmə ilə</small></span></button></div>
+  <p style="color:var(--mut2);font-size:12px;margin:12px 0 0">🔒 Kart məlumatlarınızı biz saxlamırıq — onları lisenziyalı ödəniş provayderi (Epoint) qoruyur.</p>`,
+  () => {
+    document.querySelectorAll("[data-rm]").forEach((x) => x.onclick = async (e) => { e.stopPropagation(); if (!confirm("Kart silinsin?")) return; try { await updateDoc(doc(db, "taxiCards", x.dataset.rm), { status: "deleted" }); toast("Kart silindi"); closeModal(); } catch (er) { toast(fbErr(er)); } });
+    $("pAdd").onclick = () => { closeModal(); addCard(); };
+    document.querySelectorAll("[data-p]").forEach((b) => b.onclick = () => { S.pay = b.dataset.p; S.payCard = b.dataset.c || ""; localStorage.setItem("bgtPay", S.pay); localStorage.setItem("bgtPayCard", S.payCard); closeModal(); renderOpts(); });
+  });
+}
+$("oPay").onclick = payModal;
 $("oWhen").onclick = () => {
   const min = new Date(Date.now() + 20 * 60000), v = S.when ? new Date(S.when) : min;
   const loc = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
@@ -1523,7 +1563,11 @@ $("oPromo").onclick = () => modal("Promo kod", `<label class="fl">Kod<input clas
         const d = await getDoc(doc(db, "taxiPromos", code)); const v = d.exists() ? d.data() : null;
         if (!v || v.active === false) { $("pErr").textContent = "Belə promo kod yoxdur"; return; }
         if (v.expiresAtMs && Date.now() > v.expiresAtMs) { $("pErr").textContent = "Bu kodun vaxtı bitib"; return; }
-        S.promo = { code, percent: +v.percent || 0, maxAzn: +v.maxAzn || 0 }; closeModal(); renderOpts(); toast("🎉 Promo kod tətbiq olundu");
+        if (v.startsAtMs && Date.now() < v.startsAtMs) { $("pErr").textContent = "Bu kod hələ aktiv deyil"; return; }
+        if (v.maxUses && (+v.uses || 0) >= +v.maxUses) { $("pErr").textContent = "Bu kodun istifadə limiti bitib"; return; }
+        if (S.me && v.usedBy && v.usedBy[S.me.uid] && !(v.perUser > 1)) { $("pErr").textContent = "Bu kodu artıq istifadə etmisiniz"; return; }
+        if (v.firstRideOnly && S.me) { try { const sn = await getDocs(query(collection(db, "taxiRides"), where("uid", "==", S.me.uid), where("status", "==", "completed"), limit(1))); if (sn.size) { $("pErr").textContent = "Bu kod yalnız ilk səfər üçündür"; return; } } catch (e) {} }
+        S.promo = { code, percent: +v.percent || 0, maxAzn: +v.maxAzn || 0, cls: Array.isArray(v.cls) ? v.cls : [], title: v.title || "", campaignId: v.campaignId || "" }; closeModal(); renderOpts(); toast(+v.percent >= 100 ? "🎉 Pulsuz gediş tətbiq olundu!" : "🎉 Promo kod tətbiq olundu");
       } catch (e) { $("pErr").textContent = fbErr(e); }
     };
     if ($("pRm")) $("pRm").onclick = () => { S.promo = null; closeModal(); renderOpts(); };
@@ -1540,6 +1584,7 @@ function authModal(mode) {
   const up = mode === "up";
   modal(up ? "Qeydiyyat" : "Daxil ol", `
     <button class="gbtn" id="gIn"><svg width="20" height="20" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Google ilə davam et</button>
+    ${IOS_LIKE ? `<button class="gbtn" id="apIn" style="background:#000;color:#fff;border-color:#333;margin-top:8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M16.37 12.6c-.02-2.2 1.8-3.26 1.88-3.31-1.03-1.5-2.62-1.7-3.18-1.73-1.35-.14-2.64.8-3.33.8-.69 0-1.74-.78-2.86-.76-1.47.02-2.83.86-3.59 2.17-1.53 2.66-.39 6.6 1.1 8.75.73 1.05 1.6 2.24 2.73 2.2 1.1-.05 1.51-.71 2.84-.71 1.32 0 1.7.71 2.86.69 1.18-.02 1.93-1.07 2.65-2.13.84-1.22 1.18-2.4 1.2-2.46-.03-.01-2.29-.88-2.3-3.5zM14.2 6.13c.6-.73 1.01-1.75.9-2.76-.87.04-1.92.58-2.54 1.31-.56.64-1.05 1.67-.92 2.66.97.08 1.96-.49 2.56-1.21z"/></svg>Apple ilə davam et</button>` : ""}
     <div class="or">və ya e-poçt ilə</div>
     ${up ? `<label class="fl">Ad, soyad<input class="inp" id="aN" autocomplete="name"></label>` : ""}
     <label class="fl">E-poçt<input class="inp" id="aE" type="email" autocomplete="email"></label>
@@ -1550,6 +1595,7 @@ function authModal(mode) {
   () => {
     const er = (t) => $("aErr").textContent = t;
     const AE = { "auth/invalid-email": "E-poçt düzgün deyil", "auth/missing-password": "Parolu yazın", "auth/weak-password": "Parol ən azı 6 simvol olmalıdır", "auth/email-already-in-use": "Bu e-poçt artıq qeydiyyatdadır", "auth/invalid-credential": "E-poçt və ya parol səhvdir", "auth/too-many-requests": "Çox cəhd — bir az sonra yoxlayın", "auth/network-request-failed": "İnternet bağlantısını yoxlayın", "auth/popup-closed-by-user": "" };
+    if ($("apIn")) $("apIn").onclick = async () => { const ap = new OAuthProvider("apple.com"); ap.addScope("email"); ap.addScope("name"); ap.setCustomParameters({ locale: "az" }); try { await signInWithPopup(auth, ap); } catch (e) { if (["auth/popup-blocked", "auth/operation-not-supported-in-this-environment"].includes(e.code)) signInWithRedirect(auth, ap); else er(AE[e.code] ?? fbErr(e)); } };
     $("gIn").onclick = async () => { const gp = new GoogleAuthProvider(); gp.setCustomParameters({ prompt: "select_account" }); try { await signInWithPopup(auth, gp); } catch (e) { if (["auth/popup-blocked", "auth/operation-not-supported-in-this-environment"].includes(e.code)) signInWithRedirect(auth, gp); else er(AE[e.code] ?? fbErr(e)); } };
     $("aGo").onclick = async () => {
       const e = $("aE").value.trim(), p = $("aP").value; if (!e || !p) { er("E-poçt və parolu yazın"); return; }
@@ -1601,7 +1647,7 @@ onAuthStateChanged(auth, async (u) => {
     if (authWait) { closeModal(); const w = authWait; authWait = null; w(true); }
     if (S.rideId) watchRide(S.rideId);
   }
-  paintMe(); renderHome();
+  watchCards(); paintMe(); renderHome();
 });
 
 /* ---------------- Sifariş ---------------- */
@@ -1611,6 +1657,7 @@ $("orderBtn").onclick = async () => {
   if (!S.prof.phone) { toast("Sürücü sizə zəng edə bilsin deyə telefon nömrənizi yazın"); profileModal(() => $("orderBtn").click()); return; }
   const cls = S.settings.classes.find((c) => c.id === S.cls) || S.settings.classes[0];
   const at = S.when ? new Date(S.when) : null, p = priceFor(cls, S.route.bill != null ? S.route.bill : S.route.km, at);
+  if (S.pay === "online" && !S.cards.find((c) => c.id === S.payCard)) { toast("Onlayn ödəniş üçün kart seçin və ya əlavə edin"); payModal(); return; }
   const ride = {
     uid: S.me.uid, name: S.prof.name || S.me.displayName || "", phone: S.prof.phone, email: S.me.email || "",
     forName: S.forWho ? S.forWho.name : "", forPhone: S.forWho ? S.forWho.phone : "",
@@ -1620,12 +1667,23 @@ $("orderBtn").onclick = async () => {
     km: S.route.bill != null ? S.route.bill : S.route.km, kmRoad: S.route.km, min: S.route.min, kmExact: S.route.meters || Math.round(S.route.km * 1000), kmAir: S.route.air != null ? S.route.air : null,
     route: { meters: S.route.meters || 0, sec: S.route.sec || 0, enc: S.route.enc || "", src: S.route.src || "", pref: S.settings.routePref || "balanced" },
     cls: cls.id, clsName: cls.name, clsRate: cls.rate,
-    rateType: p.rate.type, perKm: p.rate.perKm, priceFull: p.fullTotal, extraFee: p.extra, discountPct: p.pct, discount: p.disc, price: p.price, promo: S.promo ? S.promo.code : "",
+    rateType: p.rate.type, perKm: p.rate.perKm, priceFull: p.fullTotal, extraFee: p.extra, discountPct: p.pct, discount: p.disc, price: p.price, priceBase: p.base, promo: S.promo ? S.promo.code : "", promoDiscount: p.promoDisc || 0, campaignId: S.promo ? S.promo.campaignId || "" : "", payCardId: S.pay === "online" ? S.payCard : "", payStatus: S.pay === "online" ? "pending" : "",
     pay: S.pay, note: S.note, prefs: S.prefs.slice(), prefsText: S.prefs.map((id) => (PREFS.find((x) => x[0] === id) || [, , id])[2]).join(", "), scheduledAt: S.when || null, status: S.when ? "scheduled" : "searching",
     createdAt: serverTimestamp(), createdAtMs: Date.now(), app: "taksi", platform: /android/i.test(navigator.userAgent) ? "android" : /iphone|ipad/i.test(navigator.userAgent) ? "ios" : "web"
   };
   $("orderBtn").disabled = true;
   try {
+    if (S.promo && p.promoDisc) {
+      try {
+        await runTransaction(db, async (tx) => {
+          const pr = doc(db, "taxiPromos", S.promo.code), sn = await tx.get(pr), v = sn.exists() ? sn.data() : null;
+          if (!v || v.active === false) throw new Error("Promo kod artıq aktiv deyil");
+          if (v.maxUses && (+v.uses || 0) >= +v.maxUses) throw new Error("Promo kodun limiti bitib");
+          if (v.usedBy && v.usedBy[S.me.uid] && !(v.perUser > 1)) throw new Error("Bu kodu artıq istifadə etmisiniz");
+          tx.update(pr, { uses: (+v.uses || 0) + 1, ["usedBy." + S.me.uid]: Date.now() });
+        });
+      } catch (e) { S.promo = null; renderOpts(); toast(e.message || fbErr(e), 4000); $("orderBtn").disabled = false; return; }
+    }
     const ref = await addDoc(collection(db, "taxiRides"), ride);
     S.rideId = ref.id; localStorage.setItem("bgtRide", ref.id);
     S.ride = { id: ref.id, ...ride, createdAt: null };
@@ -1707,7 +1765,7 @@ function endRide() {
   if (S.pos) S.pick = { ...S.pos, addr: S.pick && S.pick.lat === S.pos.lat ? S.pick.addr : "Mənim yerim" };
   show("home"); renderHome(); S.pickUser = false; S.pinLock = null; if (S.pos) setTimeout(() => panTo(S.pos, 16), 60);
 }
-function sumLine(r) { return `<span>📏 <b>${kmTxt(r.km)}</b></span><span>💰 <b>${money(r.price)} ₼</b></span><span>${r.pay === "card" ? "💳 Kart" : "💵 Nağd"}</span>`; }
+function sumLine(r) { return `<span>📏 <b>${kmTxt(r.km)}</b></span><span>💰 <b>${money(r.price)} ₼</b></span><span>${r.pay === "online" ? "💳 Onlayn" : r.pay === "card" ? "💳 Kart" : "💵 Nağd"}</span>${r.promoDiscount ? `<span>🎁 −${money(r.promoDiscount)} ₼</span>` : ""}`; }
 function renderRide() {
   const r = S.ride; if (!r) return;
   const st = r.status;
@@ -1889,7 +1947,8 @@ document.querySelectorAll(".mi").forEach((b) => b.onclick = async () => {
   if (g === "profile") { if (await needAuth()) profileModal(); }
   if (g === "history") { if (await needAuth()) historyModal(); }
   if (g === "places") placesModal();
-  if (g === "pay") $("oPay").onclick();
+  if (g === "pay") payModal();
+  if (g === "promo") campaignsModal();
   if (g === "safety") $("aSos").onclick();
   if (g === "mapstyle") { S.mapDark = !S.mapDark; localStorage.setItem("bgtMap", S.mapDark ? "dark" : "day"); setMapStyle(); drawRoute(); }
   if (g === "install") { if (deferredInstall) { deferredInstall.prompt(); deferredInstall = null; } else if (matchMedia("(display-mode: standalone)").matches || navigator.standalone) toast("✅ Tətbiq artıq quraşdırılıb"); else toast(/iphone|ipad/i.test(navigator.userAgent) ? "Safari: Paylaş ⬆️ → «Ana ekrana əlavə et»" : "Brauzer menyusu ⋮ → «Tətbiqi quraşdır»", 5000); }
@@ -1923,6 +1982,27 @@ async function historyModal() {
   } catch (e) { $("hl").innerHTML = `<div class="empty">${esc(fbErr(e))}</div>`; }
 }
 
+/* ---------------- Kampaniyalar (Total Admin → promoCampaigns) ---------------- */
+S.camps = [];
+function watchCampaigns() {
+  onSnapshot(query(collection(db, "promoCampaigns"), where("active", "==", true), limit(20)), (sn) => {
+    const now = Date.now();
+    S.camps = sn.docs.map((d) => ({ id: d.id, ...d.data() })).filter((c) => (c.apps || []).includes("youtaxi") && (!c.endsAtMs || c.endsAtMs > now) && (!c.startsAtMs || c.startsAtMs <= now));
+    paintBanner();
+  }, () => {});
+}
+function paintBanner() {
+  const c = S.camps[0], el = $("promoBanner"); if (!el) return;
+  if (!c) { el.innerHTML = `<span class="e">🎁</span><div><b>İlk səfərə xoş gəlmisiniz</b><small>Promo kodunuz varsa, sifariş edəndə yazın</small></div>`; el.onclick = null; return; }
+  el.innerHTML = `<span class="e">${esc(c.emoji || "🎁")}</span><div><b>${esc(c.title || "Kampaniya")}</b><small>${esc(c.text || "")}</small></div>`;
+  el.style.cursor = "pointer"; el.onclick = campaignsModal;
+}
+function campaignsModal() {
+  modal("Kampaniyalar", S.camps.length ? `<div class="cls">${S.camps.map((c) => `<div class="cl" style="cursor:default"><span style="font-size:26px">${esc(c.emoji || "🎁")}</span><span class="t"><b>${esc(c.title || "")}</b><small>${esc(c.text || "")}${c.publicCode ? `<br>Kod: <b style="display:inline;color:var(--em)">${esc(c.publicCode)}</b>` : ""}${c.endsAtMs ? "<br>Son tarix: " + new Date(c.endsAtMs).toLocaleDateString("az-AZ") : ""}</small></span></div>`).join("")}</div><button class="cta" id="cmP">Promo kod daxil et</button>`
+    : `<p style="color:var(--mut)">Hazırda aktiv kampaniya yoxdur. Promo kodunuz varsa, sifariş zamanı “Promo kod” düyməsinə toxunun.</p><button class="cta" id="cmP">Promo kod daxil et</button>`,
+  () => { $("cmP").onclick = () => { closeModal(); if (S.view === "opts") $("oPromo").onclick(); else toast("Əvvəlcə hara gedəcəyinizi seçin, sonra “Promo kod”"); }; });
+}
+
 /* ---------------- Parametrlər (admin dəyişə bilər) ---------------- */
 async function loadSettings() {
   try {
@@ -1935,7 +2015,9 @@ async function loadSettings() {
 /* ---------------- Başlanğıc ---------------- */
 paintRate(); renderHome(); paintMe(); show("home");
 initMap().then(() => { if (S.pos) panTo(S.pos, 17); });
-permFlow(); loadSettings();
+permFlow(); loadSettings(); watchCampaigns();
+/* Bankdan qayıdış */
+(() => { const q = new URLSearchParams(location.search); if (q.get("pay")) { setTimeout(() => toast(q.get("pay") === "ok" ? "✅ Kart uğurla əlavə olundu" : "❌ Kart əlavə olunmadı", 4500), 1500); history.replaceState(null, "", location.pathname); } })();
 if (S.rideId && !S.me) { /* giriş gələndə watchRide çağırılacaq */ }
 setTimeout(() => $("splash").classList.add("off"), 1100);
 setTimeout(() => $("splash").remove(), 1800);

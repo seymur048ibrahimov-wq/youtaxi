@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>YouTaxi Admin</title>
+<meta name="theme-color" content="#111111">
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" type="image/png" href="../favicon-32.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<script type="importmap">
+{ "imports": {
+  "firebase/app": "https://www.gstatic.com/firebasejs/12.15.0/firebase-app.js",
+  "firebase/auth": "https://www.gstatic.com/firebasejs/12.15.0/firebase-auth.js",
+  "firebase/firestore": "https://www.gstatic.com/firebasejs/12.15.0/firebase-firestore.js",
+  "firebase/functions": "https://www.gstatic.com/firebasejs/12.15.0/firebase-functions.js"
+} }
+</script>
+<style>
+:root{--bg:#0E0E10;--bg2:#16161A;--bg3:#1E1E23;--ink:#F4F4F1;--mut:#A3A39D;--mut2:#72726C;--y:#FFC20E;--y2:#E5A800;--g:#22C55E;--r:#EF4444;--b:#3B82F6;--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.14)}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--bg3);border:1px solid var(--line2);border-radius:10px;padding:9px 11px;outline:none;width:100%}
+input:focus,select:focus,textarea:focus{border-color:var(--y)}
+select option{color:#000}
+.hidden{display:none!important}
+a{color:var(--y)}
+#login{min-height:100vh;display:grid;place-items:center;padding:20px}
+.lbox{width:100%;max-width:380px;background:var(--bg2);border:1px solid var(--line);border-radius:20px;padding:26px}
+.lbox img{width:72px;height:72px;border-radius:18px;display:block;margin:0 auto 12px}
+.lbox h1{text-align:center;margin:0 0 4px;font-size:22px}
+.lay{display:flex;min-height:100vh}
+aside{width:236px;flex:none;background:var(--bg2);border-right:1px solid var(--line);padding:14px 10px;position:sticky;top:0;height:100vh;overflow:auto}
+aside .brand{display:flex;gap:10px;align-items:center;padding:4px 8px 14px;font-weight:800;font-size:17px}
+aside .brand img{width:34px;height:34px;border-radius:10px}
+aside .brand b{color:var(--y)}
+.nv{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border-radius:11px;color:var(--mut);text-align:left;font-weight:600}
+.nv:hover{background:var(--bg3);color:var(--ink)}
+.nv.on{background:rgba(255,194,14,.12);color:var(--y)}
+.nv .c{margin-left:auto;background:var(--r);color:#fff;border-radius:20px;padding:0 7px;font-size:11.5px}
+main{flex:1;min-width:0;padding:20px 22px 60px}
+.hd{display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.hd h2{margin:0;font-size:22px;flex:1}
+.mb{display:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:14px}
+.kpi span{color:var(--mut);font-size:12.5px}
+.kpi b{display:block;font-size:24px;margin-top:4px}
+.kpi small{color:var(--mut2)}
+.card{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+.card h3{margin:0 0 10px;font-size:15.5px}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mut);font-weight:600;font-size:12.5px;white-space:nowrap}
+tr.cl{cursor:pointer}tr.cl:hover td{background:rgba(255,255,255,.03)}
+.tw{overflow:auto}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:10px;background:var(--y);color:#1a1300;font-weight:700;white-space:nowrap}
+.btn.s{background:var(--bg3);color:var(--ink);border:1px solid var(--line2)}
+.btn.g{background:var(--g);color:#fff}.btn.r{background:var(--r);color:#fff}
+.btn.sm{padding:6px 10px;font-size:12.5px}
+.btn:disabled{opacity:.5}
+.bd{display:inline-block;padding:2px 9px;border-radius:20px;font-size:12px;font-weight:600;background:var(--bg3);color:var(--mut);white-space:nowrap}
+.bd.y{background:rgba(255,194,14,.15);color:var(--y)}.bd.g{background:rgba(34,197,94,.15);color:#4ade80}.bd.r{background:rgba(239,68,68,.15);color:#f87171}.bd.b{background:rgba(59,130,246,.15);color:#93c5fd}
+.mut{color:var(--mut)}
+.tb{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tb button{padding:7px 12px;border-radius:20px;background:var(--bg3);color:var(--mut);font-weight:600;font-size:13px}
+.tb button.on{background:var(--y);color:#1a1300}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.row>*{flex:1;min-width:140px}
+label{display:block;color:var(--mut);font-size:12.5px;margin:8px 0 4px}
+.dr{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:30;display:flex;justify-content:flex-end}
+.dr>div{width:min(760px,100%);height:100%;background:var(--bg2);overflow:auto;padding:20px;border-left:1px solid var(--line2)}
+.dr .x{float:right;font-size:26px;line-height:1;color:var(--mut)}
+.docs{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.dc{border:1px solid var(--line2);border-radius:14px;padding:10px;background:var(--bg3)}
+.dc .im{display:flex;gap:6px;overflow:auto;margin:8px 0}
+.dc img{height:110px;border-radius:8px;cursor:zoom-in;flex:none}
+.zoom{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.92);display:grid;place-items:center;padding:20px}
+.zoom img{max-width:100%;max-height:100%;border-radius:10px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#26262b;border:1px solid var(--line2);padding:10px 16px;border-radius:12px;opacity:0;transition:.25s;pointer-events:none;z-index:80}
+#toast.on{opacity:1}
+#map{height:calc(100vh - 140px);border-radius:16px;border:1px solid var(--line)}
+.ava{width:34px;height:34px;border-radius:50%;object-fit:cover;background:var(--bg3);display:inline-grid;place-items:center;font-weight:800;vertical-align:middle}
+.kv{display:grid;grid-template-columns:160px 1fr;gap:6px 12px;font-size:13.5px}
+.kv span{color:var(--mut)}
+.sbar{display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+.sbar input{max-width:280px}
+@media (max-width:860px){
+  aside{position:fixed;left:-260px;z-index:40;transition:.2s;height:100%}
+  aside.on{left:0;box-shadow:0 0 40px rgba(0,0,0,.6)}
+  .mb{display:inline-block;font-size:24px}
+  main{padding:14px 12px 60px}
+  .kv{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div id="login" class="hidden"><div class="lbox">
+  <img src="../icon-192.png" alt=""><h1>YouTaxi Admin</h1><p class="mut" style="text-align:center;margin:0 0 16px">Yalnız səlahiyyətli əməkdaşlar üçün</p>
+  <label>E-poçt</label><input id="lE" type="email" autocomplete="username">
+  <label>Parol</label><input id="lP" type="password" autocomplete="current-password">
+  <div id="lErr" style="color:#f87171;min-height:20px;margin-top:8px"></div>
+  <button class="btn" id="lGo" style="width:100%;justify-content:center;padding:12px">Daxil ol</button>
+  <button class="btn s" id="lG" style="width:100%;justify-content:center;padding:12px;margin-top:8px">Google ilə daxil ol</button>
+</div></div>
+
+<div class="lay hidden" id="lay">
+  <aside id="side">
+    <div class="brand"><img src="../icon-96.png" alt="">You<b>Taxi</b> <span class="mut" style="font-weight:600;font-size:13px">Admin</span></div>
+    <div id="nav"></div>
+    <div style="border-top:1px solid var(--line);margin:12px 0;padding-top:12px">
+      <div class="mut" style="padding:0 12px 8px;font-size:12px" id="meE"></div>
+      <a class="nv" href="../total-admin/">🧭 Total Admin</a>
+      <button class="nv" id="out">🚪 Çıxış</button>
+    </div>
+  </aside>
+  <main id="main"></main>
+</div>
+<div id="drRoot"></div>
+<div id="toast"></div>
+
+<script type="module">
+/* =====================================================================
+   YouTaxi Admin — Bolt/Uber/Yango tipli idarəetmə paneli
+   Giriş: Firestore admins/{uid} (active !== false) — Go Route admin paneli ilə eyni sistem.
+   ===================================================================== */
+import { initializeApp } from "firebase/app";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, signOut } from "firebase/auth";
+import { getFirestore, doc, getDoc, getDocs, setDoc, updateDoc, addDoc, deleteDoc, collection, onSnapshot, query, where, limit, runTransaction } from "firebase/firestore";
+import { getFunctions, httpsCallable } from "firebase/functions";
+
+const fbApp = initializeApp({ apiKey: "AIzaSyBQIDfObXpxNa1hVAYDmigSi9u49y_BJQc", authDomain: "bkaugo.firebaseapp.com", projectId: "bkaugo", storageBucket: "bkaugo.firebasestorage.app", messagingSenderId: "568740538737", appId: "1:568740538737:web:9b2ab40d0b728789a1aed0" }, "youtaxi-admin");
+const auth = getAuth(fbApp), db = getFirestore(fbApp), fns = getFunctions(fbApp, "europe-west1");
+const callFn = async (n, d) => (await httpsCallable(fns, n)(d || {})).data;
+const GMAPS_KEY = "AIzaSyAQcVU7_ac2e73cMF__xd_t40Xu2kJchF4", DAY = 86400000;
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+const money = (n) => (Math.round((+n || 0) * 100) / 100).toFixed(2);
+const r2 = (n) => Math.round((+n || 0) * 100) / 100;
+const fd = (ms, short) => ms ? new Date(ms).toLocaleString("az-AZ", short ? { day: "2-digit", month: "2-digit", year: "2-digit" } : { day: "2-digit", month: "2-digit", year: "2-digit", hour: "2-digit", minute: "2-digit" }) : "—";
+function toast(t, ms) { const x = $("toast"); x.textContent = t; x.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => x.classList.remove("on"), ms || 2600); }
+const err = (e) => (e && e.code === "permission-denied") ? "İcazə yoxdur — Firestore qaydalarını yoxlayın (admins/{UID})" : (e && e.message) || String(e);
+const dayStart = () => { const n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()).getTime(); };
+const weekStart = () => dayStart() - ((new Date().getDay() + 6) % 7) * DAY;
+const monthStart = () => { const n = new Date(); return new Date(n.getFullYear(), n.getMonth(), 1).getTime(); };
+
+const CLASSES = { eko: "Ekonom", komfort: "Komfort", biznes: "Biznes", xl: "Minivan", yuk: "Yük daşıma", pet: "Ev heyvanı" };
+const DOCS = [["selfie", "🤳", "Profil şəkli"], ["id", "🪪", "Şəxsiyyət vəsiqəsi"], ["license", "🚘", "Sürücülük vəsiqəsi"], ["techpass", "📄", "Texniki pasport"], ["ayna", "🏛️", "AYNA taksi icazəsi"], ["training", "🎓", "Sürücü hazırlığı sertifikatı"], ["voen", "🧾", "VÖEN"], ["medical", "🩺", "Tibbi müayinə"], ["techservice", "🔧", "Texniki xidmət müqaviləsi"], ["insurance", "🛡️", "İcbari sığorta"], ["carphotos", "📸", "Avtomobil şəkilləri"], ["poa", "✍️", "Etibarnamə"]];
+const RS = { searching: ["Axtarılır", "y"], scheduled: ["Planlı", "b"], accepted: ["Sürücü yolda", "b"], arrived: ["Sürücü gəldi", "b"], ongoing: ["Yolda", "y"], completed: ["Tamamlandı", "g"], cancelled: ["Ləğv", "r"], no_driver: ["Sürücü yox", "r"] };
+const DS = { draft: ["Qaralama", ""], pending: ["Yoxlanılır", "y"], approved: ["Təsdiqli", "g"], rejected: ["Rədd", "r"], blocked: ["Bloklu", "r"] };
+const payTxt = (p) => p === "cash" ? "💵 Nağd" : p === "online" ? "💳 Onlayn" : "🏧 POS";
+const DEF_SET = { weeklyFee: 10, trialDays: 7, commissionPct: 0, minWithdraw: 5, maxCarAge: 8, waitFree: 3, waitPerMin: 0.2, minKm: 1, minFare: 0, airCut: 0.2, discountPct: 70, peakFactor: 1.2, rainFactor: 1.3, extraFee: 2, rainMode: "auto", cardPayments: false, whatsapp: "994702484852",
+  classes: [{ id: "eko", name: "Ekonom", rate: 2 }, { id: "komfort", name: "Komfort", rate: 2.5 }, { id: "biznes", name: "Biznes", rate: 2.2 }, { id: "xl", name: "Minivan", rate: 2.2 }, { id: "yuk", name: "Yük daşıma", rate: 2 }, { id: "pet", name: "Ev heyvanı", rate: 3 }] };
+
+const A = { me: null, admin: null, page: "dash", drivers: [], live: {}, rides: [], wds: [], promos: [], pays: [], settings: { ...DEF_SET }, unsub: [], q: "", f: "all" };
+
+/* ---------------- Giriş ---------------- */
+$("lGo").onclick = async () => { $("lErr").textContent = ""; try { await signInWithEmailAndPassword(auth, $("lE").value.trim(), $("lP").value); } catch (e) { $("lErr").textContent = "E-poçt və ya parol yanlışdır"; } };
+$("lP").onkeydown = (e) => { if (e.key === "Enter") $("lGo").click(); };
+$("lG").onclick = async () => { try { await signInWithPopup(auth, new GoogleAuthProvider()); } catch (e) { $("lErr").textContent = err(e); } };
+$("out").onclick = () => signOut(auth);
+onAuthStateChanged(auth, async (u) => {
+  A.unsub.forEach((f) => f()); A.unsub = [];
+  if (!u) { $("lay").classList.add("hidden"); $("login").classList.remove("hidden"); return; }
+  let ad = null; try { const d = await getDoc(doc(db, "admins", u.uid)); ad = d.exists() ? d.data() : null; } catch (e) {}
+  if (!ad || ad.active === false) { $("login").classList.remove("hidden"); $("lay").classList.add("hidden"); $("lErr").innerHTML = `Bu hesabın admin icazəsi yoxdur.<br><small class="mut">UID: ${esc(u.uid)} — Firestore → admins kolleksiyasında bu ID ilə sənəd yaradın.</small>`; return; }
+  A.me = u; A.admin = ad; $("login").classList.add("hidden"); $("lay").classList.remove("hidden"); $("meE").textContent = u.email || "";
+  start();
+});
+
+/* ---------------- Canlı məlumat ---------------- */
+function start() {
+  const on = (q, f) => A.unsub.push(onSnapshot(q, f, (e) => toast(err(e), 5000)));
+  on(collection(db, "taxiDriverProfiles"), (sn) => { A.drivers = sn.docs.map((d) => ({ id: d.id, ...d.data() })); refresh(); });
+  on(collection(db, "taxiDrivers"), (sn) => { A.live = {}; sn.forEach((d) => A.live[d.id] = d.data()); refresh(["dash", "map", "drivers"]); });
+  on(query(collection(db, "taxiRides"), where("createdAtMs", ">=", Date.now() - 45 * DAY)), (sn) => { A.rides = sn.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0)); refresh(); });
+  on(collection(db, "taxiWithdrawals"), (sn) => { A.wds = sn.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0)); refresh(); });
+  on(collection(db, "taxiPromos"), (sn) => { A.promos = sn.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0)); refresh(["promos"]); });
+  on(query(collection(db, "taxiWalletTx"), where("type", "==", "weekly_fee")), (sn) => { A.pays = sn.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0)); refresh(["dash", "money"]); });
+  on(doc(db, "settings", "taxi"), (d) => { A.settings = { ...DEF_SET, ...(d.exists() ? d.data() : {}) }; refresh(["settings"]); });
+  go(location.hash.slice(1) || "dash");
+}
+let rT = null;
+function refresh(pages) { if (pages && !pages.includes(A.page)) return; clearTimeout(rT); rT = setTimeout(() => { if (!document.querySelector(".dr")) render(); else if (A.drawerFn) A.drawerFn(); }, 120); }
+addEventListener("hashchange", () => go(location.hash.slice(1)));
+
+const PAGES = [["dash", "📊", "Ümumi baxış"], ["map", "🗺️", "Canlı xəritə"], ["rides", "🚕", "Sifarişlər"], ["drivers", "👨‍✈️", "Sürücülər"], ["money", "💰", "Paketlər və gəlir"], ["wd", "🏦", "Pul çıxarma"], ["online", "💳", "Onlayn ödənişlər"], ["promos", "🎁", "Promo kodlar"], ["customers", "👥", "Müştərilər"], ["reviews", "⭐", "Rəylər və şikayətlər"], ["ayna", "🏛️", "AYNA hesabatı"], ["settings", "⚙️", "Tariflər və parametrlər"]];
+function go(p) { if (!PAGES.find((x) => x[0] === p)) p = "dash"; A.page = p; if (location.hash.slice(1) !== p) history.replaceState(null, "", "#" + p); A.q = ""; A.f = "all"; $("side").classList.remove("on"); render(); }
+function navHtml() {
+  const pend = A.drivers.filter((d) => d.status === "pending").length, wd = A.wds.filter((w) => w.status === "pending").length;
+  const cnt = { drivers: pend, wd };
+  $("nav").innerHTML = PAGES.map(([id, e, t]) => `<button class="nv ${A.page === id ? "on" : ""}" data-p="${id}">${e} ${t}${cnt[id] ? `<span class="c">${cnt[id]}</span>` : ""}</button>`).join("");
+  $("nav").querySelectorAll("[data-p]").forEach((b) => b.onclick = () => go(b.dataset.p));
+}
+const head = (t, right) => `<div class="hd"><button class="mb" id="mbB">☰</button><h2>${t}</h2>${right || ""}</div>`;
+function render() {
+  navHtml(); const m = $("main");
+  const fn = { dash: pDash, map: pMap, rides: pRides, drivers: pDrivers, money: pMoney, wd: pWd, online: pOnline, promos: pPromos, customers: pCustomers, reviews: pReviews, ayna: pAyna, settings: pSettings }[A.page];
+  if (A.page === "map" && $("map")) { drawMap(); return; }
+  m.innerHTML = fn(); bind();
+  if ($("mbB")) $("mbB").onclick = () => $("side").classList.toggle("on");
+  if (A.page === "map") initMap();
+}
+function bind() {
+  const m = $("main");
+  m.querySelectorAll("[data-drv]").forEach((x) => x.onclick = () => driverDrawer(x.dataset.drv));
+  m.querySelectorAll("[data-ride]").forEach((x) => x.onclick = () => rideDrawer(x.dataset.ride));
+  m.querySelectorAll(".tb [data-f]").forEach((x) => x.onclick = () => { A.f = x.dataset.f; render(); });
+  const s = $("srch"); if (s) { s.value = A.q; s.oninput = () => { A.q = s.value; clearTimeout(bind.t); bind.t = setTimeout(() => { render(); const n = $("srch"); n.focus(); n.setSelectionRange(n.value.length, n.value.length); }, 250); }; }
+  if (A.after) { const f = A.after; A.after = null; f(); }
+}
+const tabs = (opts) => `<div class="tb">${opts.map(([k, t, n]) => `<button data-f="${k}" class="${A.f === k ? "on" : ""}">${t}${n != null ? ` (${n})` : ""}</button>`).join("")}</div>`;
+const match = (o, keys) => !A.q || keys.some((k) => String(o[k] || "").toLowerCase().includes(A.q.toLowerCase()));
+const drvName = (id) => { const d = A.drivers.find((x) => x.id === id); return d ? d.name : "—"; };
+const isOnline = (id) => { const l = A.live[id]; return l && l.online && Date.now() - (l.updatedAtMs || 0) < 5 * 60000; };
+
+/* ---------------- Ümumi baxış ---------------- */
+function pDash() {
+  const d0 = dayStart(), w0 = weekStart(), m0 = monthStart(), R = A.rides;
+  const comp = (from) => R.filter((r) => r.status === "completed" && (r.completedAtMs || 0) >= from);
+  const gmv = (from) => comp(from).reduce((a, r) => a + (+r.finalPrice || +r.price || 0) + (+r.promoComp || +r.promoDiscount || 0), 0);
+  const fee = (from) => A.pays.filter((p) => (p.createdAtMs || 0) >= from).reduce((a, p) => a + Math.abs(+p.amount || 0), 0);
+  const today = R.filter((r) => (r.createdAtMs || 0) >= d0), canc = today.filter((r) => r.status === "cancelled").length;
+  const active = R.filter((r) => ["searching", "accepted", "arrived", "ongoing"].includes(r.status));
+  const online = Object.keys(A.live).filter(isOnline), busy = online.filter((id) => A.live[id].busy).length;
+  const approved = A.drivers.filter((d) => d.approved), paid = approved.filter((d) => (+d.paidUntilMs || 0) > Date.now());
+  const promoCost = comp(m0).reduce((a, r) => a + (+r.promoComp || +r.promoDiscount || 0), 0);
+  const days = Array.from({ length: 14 }, (_, i) => { const a = d0 - (13 - i) * DAY; return { l: new Date(a).getDate(), n: R.filter((r) => r.status === "completed" && r.completedAtMs >= a && r.completedAtMs < a + DAY).length }; });
+  const mx = Math.max(1, ...days.map((x) => x.n));
+  return head("Ümumi baxış", `<span class="mut">${new Date().toLocaleString("az-AZ", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" })}</span>`) + `
+  <div class="grid">
+    <div class="kpi"><span>Bu gün səfər</span><b>${comp(d0).length}</b><small>${today.length} sifariş · ${canc} ləğv</small></div>
+    <div class="kpi"><span>Aktiv sifariş</span><b>${active.length}</b><small>${active.filter((r) => r.status === "searching").length} sürücü axtarır</small></div>
+    <div class="kpi"><span>Xəttdə sürücü</span><b>${online.length}</b><small>${busy} məşğul · ${online.length - busy} boş</small></div>
+    <div class="kpi"><span>Paket gəliri (bu ay)</span><b>${money(fee(m0))} ₼</b><small>bu həftə ${money(fee(w0))} ₼</small></div>
+    <div class="kpi"><span>Aktiv paketli sürücü</span><b>${paid.length}</b><small>${approved.length} təsdiqli · həftəlik potensial ${money(approved.length * (+A.settings.weeklyFee || 10))} ₼</small></div>
+    <div class="kpi"><span>Səfər dövriyyəsi (bu ay)</span><b>${money(gmv(m0))} ₼</b><small>hamısı sürücülərə (komissiya ${A.settings.commissionPct || 0}%)</small></div>
+    <div class="kpi"><span>Promo xərci (bu ay)</span><b>${money(promoCost)} ₼</b><small>şirkətin ödədiyi pulsuz gedişlər</small></div>
+    <div class="kpi"><span>Gözləyən işlər</span><b>${A.drivers.filter((d) => d.status === "pending").length + A.wds.filter((w) => w.status === "pending").length}</b><small>${A.drivers.filter((d) => d.status === "pending").length} sürücü · ${A.wds.filter((w) => w.status === "pending").length} pul çıxarma</small></div>
+  </div>
+  <div class="card"><h3>Son 14 gün — tamamlanan səfərlər</h3><div style="display:flex;gap:6px;align-items:flex-end;height:140px">${days.map((x) => `<div style="flex:1;text-align:center"><div class="mut" style="font-size:11px">${x.n || ""}</div><div style="height:${Math.round(x.n / mx * 100)}px;min-height:2px;background:linear-gradient(#FFD23F,#FFB300);border-radius:6px 6px 2px 2px"></div><small class="mut">${x.l}</small></div>`).join("")}</div></div>
+  <div class="card"><h3>Aktiv sifarişlər</h3>${ridesTable(active.slice(0, 20))}</div>
+  <div class="card"><h3>Yoxlama gözləyən sürücülər</h3>${driversTable(A.drivers.filter((d) => d.status === "pending").slice(0, 10))}</div>`;
+}
+
+/* ---------------- Xəritə ---------------- */
+let gmap = null, mks = {};
+function pMap() { const on = Object.keys(A.live).filter(isOnline); return head("Canlı xəritə", `<span class="bd g">🟢 ${on.filter((i) => !A.live[i].busy).length} boş</span> <span class="bd y">🟡 ${on.filter((i) => A.live[i].busy).length} məşğul</span> <span class="bd b">🔍 ${A.rides.filter((r) => r.status === "searching").length} axtarılır</span>`) + `<div id="map"></div>`; }
+function initMap() {
+  gmap = null; mks = {};
+  const go2 = () => { gmap = new google.maps.Map($("map"), { center: { lat: 40.4093, lng: 49.8671 }, zoom: 12, mapTypeControl: false, streetViewControl: false, styles: [{ elementType: "geometry", stylers: [{ color: "#1d1d21" }] }, { elementType: "labels.text.fill", stylers: [{ color: "#a9a9a3" }] }, { elementType: "labels.text.stroke", stylers: [{ color: "#141416" }] }, { featureType: "road", elementType: "geometry", stylers: [{ color: "#34343a" }] }, { featureType: "water", stylers: [{ color: "#0d2b3d" }] }, { featureType: "poi", stylers: [{ visibility: "off" }] }] }); drawMap(); };
+  if (window.google && google.maps) return go2();
+  window.__gm = go2; const s = document.createElement("script"); s.src = `https://maps.googleapis.com/maps/api/js?key=${GMAPS_KEY}&language=az&region=AZ&callback=__gm`; s.onerror = () => { $("map").innerHTML = `<p class="mut" style="padding:20px">Google Maps yüklənmədi</p>`; }; document.head.appendChild(s);
+}
+function drawMap() {
+  if (!gmap) return; const seen = new Set();
+  for (const [id, l] of Object.entries(A.live)) {
+    if (!isOnline(id) || l.lat == null) continue; seen.add(id);
+    const ic = { path: google.maps.SymbolPath.FORWARD_CLOSED_ARROW, scale: 5, rotation: l.heading || 0, fillColor: l.busy ? "#FFC20E" : "#22C55E", fillOpacity: 1, strokeColor: "#000", strokeWeight: 1 };
+    if (!mks[id]) { mks[id] = new google.maps.Marker({ map: gmap, position: { lat: l.lat, lng: l.lng }, icon: ic, title: drvName(id) + " · " + (CLASSES[l.cls] || l.cls) }); mks[id].addListener("click", () => driverDrawer(id)); }
+    else { mks[id].setPosition({ lat: l.lat, lng: l.lng }); mks[id].setIcon(ic); }
+  }
+  for (const r of A.rides.filter((x) => x.status === "searching" && x.pickup)) { const id = "r" + r.id; seen.add(id); if (!mks[id]) { mks[id] = new google.maps.Marker({ map: gmap, position: r.pickup, icon: { path: google.maps.SymbolPath.CIRCLE, scale: 8, fillColor: "#3B82F6", fillOpacity: 1, strokeColor: "#fff", strokeWeight: 2 }, title: "Sifariş: " + (r.pickup.addr || "") }); mks[id].addListener("click", () => rideDrawer(r.id)); } }
+  for (const id of Object.keys(mks)) if (!seen.has(id)) { mks[id].setMap(null); delete mks[id]; }
+}
+
+/* ---------------- Sifarişlər ---------------- */
+function ridesTable(L) {
+  if (!L.length) return `<p class="mut">Sifariş yoxdur</p>`;
+  return `<div class="tw"><table><tr><th>Tarix</th><th>Müştəri</th><th>Marşrut</th><th>Sinif</th><th>Sürücü</th><th>Qiymət</th><th>Ödəniş</th><th>Status</th></tr>${L.map((r) => { const s = RS[r.status] || [r.status, ""]; return `<tr class="cl" data-ride="${r.id}"><td>${fd(r.createdAtMs)}</td><td>${esc(r.name)}<br><small class="mut">${esc(r.phone)}</small></td><td style="max-width:280px">${esc(((r.pickup && r.pickup.addr) || "").split(",")[0])} → ${esc(((r.dropoff && r.dropoff.addr) || "").split(",")[0])}<br><small class="mut">${r.km} km</small></td><td>${esc(r.clsName || CLASSES[r.cls] || "")}</td><td>${r.driverId ? esc((r.driver && r.driver.name) || drvName(r.driverId)) : "—"}</td><td><b>${money(r.finalPrice || r.price)} ₼</b>${r.promoDiscount ? `<br><small class="bd g">🎁 −${money(r.promoDiscount)}</small>` : ""}</td><td>${payTxt(r.pay)}${r.pay === "online" ? `<br><small class="bd ${r.payStatus === "paid" ? "g" : r.payStatus === "failed" ? "r" : "y"}">${r.payStatus || "gözləyir"}</small>` : ""}</td><td><span class="bd ${s[1]}">${s[0]}</span></td></tr>`; }).join("")}</table></div>`;
+}
+function pRides() {
+  const R = A.rides, c = (f) => R.filter(f).length;
+  const F = { all: () => true, active: (r) => ["searching", "accepted", "arrived", "ongoing"].includes(r.status), completed: (r) => r.status === "completed", cancelled: (r) => ["cancelled", "no_driver"].includes(r.status), scheduled: (r) => r.status === "scheduled", promo: (r) => r.promoDiscount > 0 };
+  const L = R.filter(F[A.f] || F.all).filter((r) => match({ ...r, a: (r.pickup || {}).addr, b: (r.dropoff || {}).addr, d: (r.driver || {}).name }, ["name", "phone", "a", "b", "d", "id", "promo"]));
+  return head("Sifarişlər", `<button class="btn s" id="csvR">⬇️ CSV</button>`) + tabs([["all", "Hamısı", R.length], ["active", "Aktiv", c(F.active)], ["scheduled", "Planlı", c(F.scheduled)], ["completed", "Tamamlanan", c(F.completed)], ["cancelled", "Ləğv", c(F.cancelled)], ["promo", "Promo ilə", c(F.promo)]])
+    + `<div class="sbar"><input id="srch" placeholder="Axtar: ad, telefon, ünvan, sürücü, promo"></div><div class="card">${ridesTable(L.slice(0, 300))}</div>`;
+}
+function rideDrawer(id) {
+  const draw = () => {
+    const r = A.rides.find((x) => x.id === id); if (!r) return closeDr(); const s = RS[r.status] || [r.status, ""], dv = r.driver || {};
+    drawer(`<h2 style="margin:0 0 4px">Sifariş <span class="bd ${s[1]}">${s[0]}</span></h2><p class="mut" style="margin:0 0 14px">${esc(r.id)}</p>
+    <div class="card"><div class="kv">
+      <span>Yaradılıb</span><b>${fd(r.createdAtMs)}</b>
+      <span>Müştəri</span><b>${esc(r.name)} · <a href="tel:${esc(r.phone)}">${esc(r.phone)}</a>${r.forName ? `<br><small class="mut">Kim üçün: ${esc(r.forName)} ${esc(r.forPhone)}</small>` : ""}</b>
+      <span>Götürülmə</span><b>${esc((r.pickup || {}).addr)}</b>
+      ${(r.stops || []).map((x, i) => `<span>Dayanacaq ${i + 1}</span><b>${esc(x.addr)}</b>`).join("")}
+      <span>Təyinat</span><b>${esc((r.dropoff || {}).addr)}</b>
+      <span>Məsafə / vaxt</span><b>${r.km} km · ${Math.round(r.min || 0)} dəq</b>
+      <span>Sinif</span><b>${esc(r.clsName || CLASSES[r.cls])}</b>
+      <span>Qiymət</span><b>${money(r.price)} ₼${r.priceBase && r.priceBase !== r.price ? ` <small class="mut">(promo əvvəli ${money(r.priceBase)})</small>` : ""}${r.finalPrice ? ` · yekun ${money(r.finalPrice)} ₼` : ""}${r.waitFee ? ` · gözləmə ${money(r.waitFee)}` : ""}</b>
+      ${r.promo ? `<span>Promo</span><b>${esc(r.promo)} · −${money(r.promoDiscount)} ₼ ${r.promoPaid ? '<span class="bd g">kompensasiya ödənib</span>' : r.status === "completed" ? '<span class="bd y">kompensasiya gözləyir</span>' : ""}</b>` : ""}
+      <span>Ödəniş</span><b>${payTxt(r.pay)} ${r.payStatus ? `<span class="bd ${r.payStatus === "paid" ? "g" : r.payStatus === "failed" ? "r" : "y"}">${esc(r.payStatus)}</span>` : ""}</b>
+      <span>Sürücü</span><b>${r.driverId ? `<a href="#" id="toDrv">${esc(dv.name || drvName(r.driverId))}</a> · ${esc(dv.car)} ${esc(dv.plate)} · ${esc(dv.phone)}` : "—"}</b>
+      <span>Qəbul / çatdı</span><b>${fd(r.acceptedAtMs)} / ${fd(r.arrivedAtMs)}</b>
+      <span>Başladı / bitdi</span><b>${fd(r.startedAtMs)} / ${fd(r.completedAtMs)}</b>
+      ${r.cancelledAtMs ? `<span>Ləğv</span><b>${fd(r.cancelledAtMs)} · ${esc(r.cancelledBy)} · ${esc(r.cancelReason)}</b>` : ""}
+      ${r.rating ? `<span>Qiymətləndirmə</span><b>${"⭐".repeat(r.rating)} ${r.tip ? "· bəxşiş " + money(r.tip) + " ₼" : ""}<br>${esc(r.feedback)}</b>` : ""}
+      ${r.note ? `<span>Qeyd</span><b>${esc(r.note)}</b>` : ""}${r.prefsText ? `<span>İstəklər</span><b>${esc(r.prefsText)}</b>` : ""}
+    </div></div>
+    <div class="row" style="gap:8px">
+      ${["searching", "scheduled", "accepted", "arrived", "no_driver"].includes(r.status) ? `<button class="btn r" id="rCan">Sifarişi ləğv et</button>` : ""}
+      ${["accepted", "arrived", "ongoing"].includes(r.status) ? `<button class="btn s" id="rDone">Tamamlandı kimi qeyd et</button>` : ""}
+      ${r.status === "no_driver" ? `<button class="btn" id="rRe">Yenidən axtarışa qoy</button>` : ""}
+      ${r.status === "completed" && r.promoDiscount > 0 && !r.promoPaid && r.driverId ? `<button class="btn g" id="rPromo">🎁 Promo kompensasiyasını sürücüyə yaz (${money(r.promoComp || r.promoDiscount)} ₼)</button>` : ""}
+      ${r.pay === "online" && r.payStatus === "failed" ? `<button class="btn s" id="rRetry">💳 Ödənişi yenidən cəhd et</button>` : ""}
+    </div>`);
+    if ($("toDrv")) $("toDrv").onclick = (e) => { e.preventDefault(); driverDrawer(r.driverId); };
+    if ($("rCan")) $("rCan").onclick = async () => { const why = prompt("Ləğv səbəbi:", "Admin tərəfindən ləğv edildi"); if (why == null) return; try { await updateDoc(doc(db, "taxiRides", id), { status: "cancelled", cancelledBy: "admin", cancelReason: why, cancelledAtMs: Date.now() }); toast("Ləğv edildi"); } catch (e) { toast(err(e)); } };
+    if ($("rDone")) $("rDone").onclick = async () => { if (!confirm("Səfər tamamlandı kimi qeyd edilsin?")) return; const fp = +r.price || 0, pc = +r.promoDiscount || 0; try { await updateDoc(doc(db, "taxiRides", id), { status: "completed", completedAtMs: Date.now(), finalPrice: fp, promoComp: pc, commissionPct: 0, commission: 0, driverEarning: r2(fp + pc), closedBy: "admin" }); toast("Qeyd edildi"); } catch (e) { toast(err(e)); } };
+    if ($("rRe")) $("rRe").onclick = async () => { try { await updateDoc(doc(db, "taxiRides", id), { status: "searching", createdAtMs: Date.now() }); toast("Axtarışa qoyuldu"); } catch (e) { toast(err(e)); } };
+    if ($("rPromo")) $("rPromo").onclick = () => promoComp([r]);
+    if ($("rRetry")) $("rRetry").onclick = async () => { try { await callFn("taxiChargeRide", { rideId: id }); toast("Ödəniş göndərildi"); } catch (e) { toast(err(e), 4000); } };
+  };
+  A.drawerFn = draw; draw();
+}
+
+/* ---------------- Balans əməliyyatı (admin) ---------------- */
+async function walletOp(uid, amount, type, note, extra) {
+  const wref = doc(db, "taxiWallets", uid), tref = doc(collection(db, "taxiWalletTx"));
+  await runTransaction(db, async (tx) => {
+    const w = await tx.get(wref), bal = w.exists() ? +w.data().balance || 0 : 0, nb = r2(bal + amount);
+    if (nb < 0 && type !== "adjust") throw new Error("Balans kifayət etmir (" + money(bal) + " ₼)");
+    tx.set(wref, { uid, balance: nb, updatedAtMs: Date.now() }, { merge: true });
+    tx.set(tref, { uid, amount: r2(amount), type, note: note || "", balanceAfter: nb, by: A.me.email || A.me.uid, createdAtMs: Date.now(), ...(extra || {}) });
+    if (extra && extra.rideId && type === "promo_comp") tx.update(doc(db, "taxiRides", extra.rideId), { promoPaid: true, promoPaidAtMs: Date.now() });
+  });
+}
+async function promoComp(list) {
+  const L = list.filter((r) => r.status === "completed" && r.driverId && (+r.promoComp || +r.promoDiscount) > 0 && !r.promoPaid);
+  if (!L.length) return toast("Ödəniləcək kompensasiya yoxdur");
+  if (!confirm(`${L.length} səfər üzrə cəmi ${money(L.reduce((a, r) => a + (+r.promoComp || +r.promoDiscount), 0))} ₼ sürücülərin balansına yazılsın?`)) return;
+  let ok = 0; for (const r of L) { try { await walletOp(r.driverId, +r.promoComp || +r.promoDiscount, "promo_comp", "Promo " + (r.promo || ""), { rideId: r.id }); ok++; } catch (e) { toast(err(e), 4000); } }
+  toast(`${ok} kompensasiya yazıldı ✅`);
+}
+
+/* ---------------- Sürücülər ---------------- */
+function driversTable(L) {
+  if (!L.length) return `<p class="mut">Sürücü yoxdur</p>`;
+  return `<div class="tw"><table><tr><th></th><th>Sürücü</th><th>Avtomobil</th><th>Sinif</th><th>Status</th><th>Paket</th><th>Xətt</th><th>Reytinq</th><th>Qeydiyyat</th></tr>${L.map((d) => { const s = DS[d.status] || (d.approved ? DS.approved : DS.draft), pk = (+d.paidUntilMs || 0) > Date.now(); return `<tr class="cl" data-drv="${d.id}"><td>${d.photo ? `<img class="ava" src="${esc(d.photo)}" alt="">` : `<span class="ava">${esc((d.name || "?")[0])}</span>`}</td><td><b>${esc(d.name)}</b><br><small class="mut">${esc(d.phone)} · ${esc(d.email)}</small></td><td>${esc(d.color)} ${esc(d.car)} ${d.carYear ? "(" + d.carYear + ")" : ""}<br><small class="mut">${esc(d.plate)}</small></td><td>${esc(CLASSES[d.cls] || d.cls)}</td><td><span class="bd ${s[1]}">${d.approved && d.status !== "blocked" ? "Təsdiqli" : s[0]}</span></td><td>${d.approved ? `<span class="bd ${pk ? "g" : "r"}">${pk ? "→ " + fd(d.paidUntilMs, true) : "Bitib"}</span>` : "—"}</td><td>${isOnline(d.id) ? (A.live[d.id].busy ? '<span class="bd y">Məşğul</span>' : '<span class="bd g">Xəttdə</span>') : '<span class="mut">—</span>'}</td><td>⭐ ${(+d.rating || 5).toFixed(1)}</td><td>${fd(d.submittedAtMs || d.createdAtMs, true)}</td></tr>`; }).join("")}</table></div>`;
+}
+function pDrivers() {
+  const D = A.drivers, now = Date.now(), c = (f) => D.filter(f).length;
+  const F = { all: () => true, pending: (d) => d.status === "pending", approved: (d) => d.approved && d.status !== "blocked", online: (d) => isOnline(d.id), nopkg: (d) => d.approved && (+d.paidUntilMs || 0) < now, rejected: (d) => d.status === "rejected", blocked: (d) => d.status === "blocked", draft: (d) => !d.approved && (!d.status || d.status === "draft") };
+  const L = D.filter(F[A.f] || F.all).filter((d) => match(d, ["name", "phone", "email", "plate", "car", "fin", "voen"])).sort((a, b) => (b.submittedAtMs || b.createdAtMs || 0) - (a.submittedAtMs || a.createdAtMs || 0));
+  return head("Sürücülər", `<button class="btn s" id="csvD">⬇️ CSV</button>`) + tabs([["all", "Hamısı", D.length], ["pending", "Yoxlanılır", c(F.pending)], ["approved", "Təsdiqli", c(F.approved)], ["online", "Xəttdə", c(F.online)], ["nopkg", "Paketi bitib", c(F.nopkg)], ["draft", "Natamam qeydiyyat", c(F.draft)], ["rejected", "Rədd", c(F.rejected)], ["blocked", "Bloklu", c(F.blocked)]])
+    + `<div class="sbar"><input id="srch" placeholder="Axtar: ad, telefon, nömrə nişanı, FİN, VÖEN"></div><div class="card">${driversTable(L)}</div>`;
+}
+async function driverDrawer(id) {
+  let docs = {}, wal = { balance: 0 }, txs = [];
+  const load = async () => {
+    try { const sn = await getDocs(query(collection(db, "taxiDriverDocs"), where("uid", "==", id))); docs = {}; sn.forEach((x) => { const v = x.data(); docs[v.type] = { ...v, _id: x.id }; }); } catch (e) { toast(err(e)); }
+    try { const w = await getDoc(doc(db, "taxiWallets", id)); wal = w.exists() ? w.data() : { balance: 0 }; } catch (e) {}
+    try { const t = await getDocs(query(collection(db, "taxiWalletTx"), where("uid", "==", id), limit(60))); txs = t.docs.map((x) => x.data()).sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0)); } catch (e) {}
+  };
+  const draw = () => {
+    const d = A.drivers.find((x) => x.id === id); if (!d) return closeDr();
+    const s = DS[d.status] || (d.approved ? DS.approved : DS.draft), pk = (+d.paidUntilMs || 0) > Date.now();
+    const rides = A.rides.filter((r) => r.driverId === id), comp = rides.filter((r) => r.status === "completed");
+    const age = d.carYear ? new Date().getFullYear() - d.carYear : null;
+    drawer(`<div class="row" style="align-items:center;gap:14px;flex-wrap:nowrap">${d.photo ? `<img src="${esc(d.photo)}" style="width:64px;height:64px;border-radius:50%;object-fit:cover;flex:none" alt="">` : ""}<div><h2 style="margin:0">${esc(d.name)} <span class="bd ${s[1]}">${d.approved && d.status !== "blocked" ? "Təsdiqli" : s[0]}</span></h2><div class="mut">${esc(d.phone)} · ${esc(d.email)} · UID ${esc(id)}</div></div></div>
+    <div class="row" style="margin:14px 0;gap:8px">
+      ${!d.approved || d.status === "rejected" ? `<button class="btn g" id="dApp">✅ Təsdiqlə</button><button class="btn r" id="dRej">✗ Rədd et</button>` : ""}
+      ${d.approved && d.status !== "blocked" ? `<button class="btn r" id="dBlk">⛔ Blokla</button>` : ""}
+      ${d.status === "blocked" ? `<button class="btn g" id="dUnb">Blokdan çıxar</button>` : ""}
+      ${d.approved ? `<button class="btn" id="dPkg">📦 Paket ödənişi qəbul et (nağd)</button><button class="btn s" id="dDays">Paket müddətini dəyiş</button>` : ""}
+      <button class="btn s" id="dWal">± Balans düzəlişi</button>
+      <a class="btn s" href="https://wa.me/${esc(String(d.phone || "").replace(/\D/g, ""))}" target="_blank">WhatsApp</a>
+    </div>
+    <div class="grid"><div class="kpi"><span>Balans</span><b>${money(wal.balance)} ₼</b></div><div class="kpi"><span>Paket</span><b style="font-size:17px">${d.approved ? (pk ? fd(d.paidUntilMs) : "Bitib") : "—"}</b></div><div class="kpi"><span>Səfər</span><b>${comp.length}</b><small>${rides.filter((r) => r.status === "cancelled" && r.cancelledBy === "driver").length} sürücü ləğvi</small></div><div class="kpi"><span>Qazanc (45 gün)</span><b>${money(comp.reduce((a, r) => a + (+r.driverEarning || +r.finalPrice || 0), 0))} ₼</b></div></div>
+    <div class="card"><h3>Məlumatlar</h3><div class="kv">
+      <span>Ad, soyad</span><b>${esc(d.name)}</b><span>Doğum tarixi</span><b>${esc(d.birth || "—")}</b><span>FİN</span><b>${esc(d.fin || "—")}</b><span>VÖEN</span><b>${esc(d.voen || "—")}</b><span>Şəhər</span><b>${esc(d.city || "—")}</b>
+      <span>Avtomobil</span><b>${esc(d.color)} ${esc(d.car)} · ${esc(d.plate)} ${d.carYear ? `· ${d.carYear} il ${age > (+A.settings.maxCarAge || 8) ? '<span class="bd r">köhnədir</span>' : ""}` : ""}</b>
+      <span>Sinif</span><b><select id="dCls" style="width:auto">${Object.entries(CLASSES).map(([k, v]) => `<option value="${k}" ${d.cls === k ? "selected" : ""}>${v}</option>`).join("")}</select></b>
+      <span>Oturacaq / sahib</span><b>${d.seats || "—"} · ${d.carOwner === false ? "başqasının adına (etibarnamə)" : "özünün"}</b>
+      <span>Dəvət kodu</span><b>${esc(d.refCode || "—")}</b><span>Qeydiyyat</span><b>${fd(d.createdAtMs)} · göndərilib ${fd(d.submittedAtMs)}</b>
+      ${d.rejectReason ? `<span>Rədd səbəbi</span><b>${esc(d.rejectReason)}</b>` : ""}${d.blockReason ? `<span>Blok səbəbi</span><b>${esc(d.blockReason)}</b>` : ""}
+    </div></div>
+    <div class="card"><h3>Sənədlər</h3><div class="docs">${DOCS.map(([k, e, t]) => { const x = docs[k]; const st = x ? x.status : "none"; return `<div class="dc"><b>${e} ${t}</b> <span class="bd ${st === "approved" ? "g" : st === "rejected" ? "r" : st === "pending" ? "y" : ""}">${{ none: "yoxdur", pending: "yoxlanılır", approved: "təsdiqli", rejected: "rədd" }[st]}</span>
+      ${x ? `<div class="im">${(x.imgs || []).map((src) => `<img src="${src}" data-zoom alt="">`).join("")}</div><small class="mut">${x.number ? "№ " + esc(x.number) + " · " : ""}${x.expiry ? "bitir: " + esc(x.expiry) + (new Date(x.expiry) < new Date() ? ' <span class="bd r">vaxtı bitib</span>' : "") : ""}${x.reason ? "<br>❗ " + esc(x.reason) : ""}</small>
+      <div class="row" style="margin-top:8px;gap:6px"><button class="btn g sm" data-da="${k}">✓</button><button class="btn r sm" data-dr="${k}">✗ Rədd</button></div>` : ""}</div>`; }).join("")}</div></div>
+    <div class="card"><h3>Balans əməliyyatları</h3>${txs.length ? `<table>${txs.slice(0, 30).map((t) => `<tr><td>${fd(t.createdAtMs)}</td><td>${esc(t.type)}</td><td>${esc(t.note)}</td><td style="text-align:right"><b style="color:${+t.amount >= 0 ? "#4ade80" : "#f87171"}">${+t.amount >= 0 ? "+" : ""}${money(t.amount)}</b></td></tr>`).join("")}</table>` : `<p class="mut">Əməliyyat yoxdur</p>`}</div>
+    <div class="card"><h3>Səfərlər</h3>${ridesTable(rides.slice(0, 40))}</div>
+    <button class="btn r" id="dDel" style="margin-top:6px">🗑 Sürücü profilini sil</button>`);
+    const D = (patch, msg) => updateDoc(doc(db, "taxiDriverProfiles", id), patch).then(() => toast(msg || "Yadda saxlandı")).catch((e) => toast(err(e), 4000));
+    $("dr").querySelectorAll("[data-zoom]").forEach((im) => im.onclick = () => { const z = document.createElement("div"); z.className = "zoom"; z.innerHTML = `<img src="${im.src}" alt="">`; z.onclick = () => z.remove(); document.body.appendChild(z); });
+    $("dr").querySelectorAll("[data-ride]").forEach((x) => x.onclick = () => rideDrawer(x.dataset.ride));
+    $("dr").querySelectorAll("[data-da]").forEach((b) => b.onclick = async () => { try { await updateDoc(doc(db, "taxiDriverDocs", docs[b.dataset.da]._id), { status: "approved", reason: "", reviewedBy: A.me.email || "", reviewedAtMs: Date.now() }); docs[b.dataset.da].status = "approved"; docs[b.dataset.da].reason = ""; draw(); } catch (e) { toast(err(e)); } });
+    $("dr").querySelectorAll("[data-dr]").forEach((b) => b.onclick = async () => { const why = prompt("Rədd səbəbi (sürücü görəcək):", "Şəkil aydın deyil, yenidən yükləyin"); if (!why) return; try { await updateDoc(doc(db, "taxiDriverDocs", docs[b.dataset.dr]._id), { status: "rejected", reason: why, reviewedBy: A.me.email || "", reviewedAtMs: Date.now() }); docs[b.dataset.dr].status = "rejected"; docs[b.dataset.dr].reason = why; draw(); } catch (e) { toast(err(e)); } });
+    $("dCls").onchange = () => D({ cls: $("dCls").value }, "Sinif dəyişdi");
+    if ($("dApp")) $("dApp").onclick = async () => {
+      const missing = DOCS.filter(([k]) => k !== "poa" && (!docs[k] || docs[k].status === "rejected")).map((x) => x[2]);
+      if (missing.length && !confirm("Bu sənədlər yoxdur və ya rədd edilib:\n• " + missing.join("\n• ") + "\n\nYenə də təsdiqlənsin?")) return;
+      const trial = +A.settings.trialDays || 0, until = Math.max(+d.paidUntilMs || 0, Date.now() + trial * DAY);
+      for (const k of Object.keys(docs)) if (docs[k].status === "pending") await updateDoc(doc(db, "taxiDriverDocs", docs[k]._id), { status: "approved", reviewedBy: A.me.email || "", reviewedAtMs: Date.now() }).catch(() => {});
+      await D({ approved: true, status: "approved", approvedAtMs: Date.now(), approvedBy: A.me.email || "", rejectReason: "", paidUntilMs: trial ? until : (+d.paidUntilMs || 0) }, "Sürücü təsdiqləndi ✅" + (trial ? ` · ${trial} gün pulsuz paket` : ""));
+      await load(); draw();
+    };
+    if ($("dRej")) $("dRej").onclick = () => { const why = prompt("Rədd səbəbi (sürücü görəcək):", "Sənədlərdə düzəliş lazımdır"); if (why) D({ approved: false, status: "rejected", rejectReason: why }, "Rədd edildi"); };
+    if ($("dBlk")) $("dBlk").onclick = async () => { const why = prompt("Blok səbəbi:"); if (!why) return; await D({ approved: false, status: "blocked", blockReason: why, blockedAtMs: Date.now() }, "Bloklandı"); await setDoc(doc(db, "taxiDrivers", id), { online: false, updatedAtMs: Date.now() }, { merge: true }).catch(() => {}); };
+    if ($("dUnb")) $("dUnb").onclick = () => D({ approved: true, status: "approved", blockReason: "" }, "Blokdan çıxarıldı");
+    if ($("dPkg")) $("dPkg").onclick = async () => {
+      const fee = +A.settings.weeklyFee || 10, w = prompt(`Neçə həftəlik ödəniş qəbul edildi? (1 həftə = ${money(fee)} ₼, nağd)`, "1"); if (!w) return; const n = Math.max(1, Math.min(52, parseInt(w) || 1));
+      const until = Math.max(+d.paidUntilMs || 0, Date.now()) + n * 7 * DAY;
+      try { await addDoc(collection(db, "taxiWalletTx"), { uid: id, amount: -r2(fee * n), type: "weekly_fee", method: "cash", weeks: n, note: `${n} həftə · nağd (ofis)`, by: A.me.email || "", createdAtMs: Date.now(), cashOnly: true }); await D({ paidUntilMs: until, lastPaidAtMs: Date.now() }, `Paket ${fd(until)} tarixinədək aktivdir ✅`); } catch (e) { toast(err(e)); }
+    };
+    if ($("dDays")) $("dDays").onclick = () => { const v = prompt("Paketin bitmə tarixi (YYYY-AA-GG SS:DD):", new Date((+d.paidUntilMs || Date.now()) + 4 * 3600000).toISOString().slice(0, 16).replace("T", " ")); if (!v) return; const t = new Date(v.replace(" ", "T") + ":00+04:00").getTime(); if (!t) return toast("Tarix düzgün deyil"); D({ paidUntilMs: t }, "Paket müddəti dəyişdi"); };
+    $("dWal").onclick = async () => { const v = prompt("Məbləğ (+ artırır, − azaldır), ₼:", "0"); const a = r2(v); if (!a) return; const note = prompt("Qeyd:", a > 0 ? "Bonus" : "Düzəliş") || ""; try { await walletOp(id, a, a > 0 && /bonus/i.test(note) ? "bonus" : "adjust", note); toast("Balans yeniləndi"); await load(); draw(); } catch (e) { toast(err(e)); } };
+    $("dDel").onclick = async () => { if (!confirm("Sürücü profili, sənədləri və canlı vəziyyəti silinsin? (Firebase Auth hesabı qalır)")) return; try { for (const k of Object.keys(docs)) await deleteDoc(doc(db, "taxiDriverDocs", docs[k]._id)); await deleteDoc(doc(db, "taxiDrivers", id)).catch(() => {}); await deleteDoc(doc(db, "taxiDriverProfiles", id)); closeDr(); toast("Silindi"); } catch (e) { toast(err(e)); } };
+  };
+  A.drawerFn = draw; drawer(`<p class="mut">Yüklənir…</p>`); await load(); draw();
+}
+function drawer(html) { $("drRoot").innerHTML = `<div class="dr" id="drw"><div id="dr"><button class="x" id="drX">×</button>${html}</div></div>`; $("drX").onclick = closeDr; $("drw").onclick = (e) => { if (e.target.id === "drw") closeDr(); }; }
+function closeDr() { $("drRoot").innerHTML = ""; A.drawerFn = null; render(); }
+addEventListener("keydown", (e) => { if (e.key === "Escape" && $("drw")) closeDr(); });
+
+/* ---------------- Paketlər və gəlir ---------------- */
+function pMoney() {
+  const now = Date.now(), fee = +A.settings.weeklyFee || 10, ap = A.drivers.filter((d) => d.approved && d.status !== "blocked");
+  const act = ap.filter((d) => (+d.paidUntilMs || 0) > now), soon = act.filter((d) => d.paidUntilMs - now < 2 * DAY), exp = ap.filter((d) => (+d.paidUntilMs || 0) <= now);
+  const sum = (from) => A.pays.filter((p) => (p.createdAtMs || 0) >= from).reduce((a, p) => a + Math.abs(+p.amount || 0), 0);
+  const L = (list, lbl) => list.length ? `<table>${list.map((d) => `<tr class="cl" data-drv="${d.id}"><td><b>${esc(d.name)}</b><br><small class="mut">${esc(d.phone)}</small></td><td>${esc(d.plate)}</td><td>${d.paidUntilMs ? fd(d.paidUntilMs) : "—"}</td></tr>`).join("")}</table>` : `<p class="mut">${lbl}</p>`;
+  return head("Paketlər və gəlir") + `<div class="grid">
+    <div class="kpi"><span>Həftəlik paket haqqı</span><b>${money(fee)} ₼</b><small>Parametrlərdən dəyişin</small></div>
+    <div class="kpi"><span>Aktiv paket</span><b>${act.length}</b><small>${ap.length} təsdiqli sürücüdən</small></div>
+    <div class="kpi"><span>Gəlir: bu həftə</span><b>${money(sum(weekStart()))} ₼</b></div>
+    <div class="kpi"><span>Gəlir: bu ay</span><b>${money(sum(monthStart()))} ₼</b></div>
+    <div class="kpi"><span>Gəlir: cəmi</span><b>${money(sum(0))} ₼</b></div>
+    <div class="kpi"><span>Həftəlik potensial</span><b>${money(ap.length * fee)} ₼</b><small>bütün təsdiqli sürücülər ödəsə</small></div></div>
+  <div class="row" style="align-items:stretch"><div class="card"><h3>⏳ 2 gün içində bitir (${soon.length})</h3>${L(soon, "Yoxdur")}</div><div class="card"><h3>❌ Paketi bitib (${exp.length})</h3>${L(exp, "Yoxdur")}</div></div>
+  <div class="card"><h3>Paket ödənişləri</h3>${A.pays.length ? `<div class="tw"><table><tr><th>Tarix</th><th>Sürücü</th><th>Üsul</th><th>Həftə</th><th>Məbləğ</th><th>Qəbul edən</th></tr>${A.pays.slice(0, 200).map((p) => `<tr class="cl" data-drv="${p.uid}"><td>${fd(p.createdAtMs)}</td><td>${esc(drvName(p.uid))}</td><td>${p.method === "cash" ? "💵 Nağd" : p.method === "card" ? "💳 Kart" : "👛 Balans"}</td><td>${p.weeks || 1}</td><td><b>${money(Math.abs(p.amount))} ₼</b></td><td class="mut">${esc(p.by || "sistem")}</td></tr>`).join("")}</table></div>` : `<p class="mut">Hələ ödəniş yoxdur</p>`}</div>`;
+}
+
+/* ---------------- Pul çıxarma ---------------- */
+function pWd() {
+  const W = A.wds, c = (s) => W.filter((w) => w.status === s).length;
+  const L = W.filter((w) => A.f === "all" || w.status === A.f).filter((w) => match(w, ["name", "phone", "cardMask"]));
+  return head("Pul çıxarma sorğuları") + tabs([["pending", "Gözləyir", c("pending")], ["processing", "İcra olunur", c("processing")], ["paid", "Ödənildi", c("paid")], ["rejected", "Rədd", c("rejected")], ["all", "Hamısı", W.length]])
+    + `<div class="sbar"><input id="srch" placeholder="Axtar"></div><div class="card">${L.length ? `<div class="tw"><table><tr><th>Tarix</th><th>Sürücü</th><th>Məbləğ</th><th>Kart</th><th>Status</th><th></th></tr>${L.map((w) => `<tr><td>${fd(w.createdAtMs)}</td><td class="cl" data-drv="${w.uid}"><b>${esc(w.name || drvName(w.uid))}</b><br><small class="mut">${esc(w.phone)}</small></td><td><b>${money(w.amount)} ₼</b></td><td>${esc(w.cardMask)}${w.cardNumber ? `<br><small class="mut" style="font-family:monospace">${esc(w.cardNumber)}</small><br><small class="mut">${esc(w.cardHolder)}</small>` : ""}</td><td><span class="bd ${w.status === "paid" ? "g" : w.status === "rejected" ? "r" : "y"}">${esc(w.status)}</span>${w.reason ? `<br><small class="mut">${esc(w.reason)}</small>` : ""}</td><td>${w.status === "pending" ? `<button class="btn g sm" data-wp="${w.id}">Ödənildi</button> ${w.cardId ? `<button class="btn sm" data-wa="${w.id}">💳 Avtomatik köçür</button>` : ""} <button class="btn r sm" data-wr="${w.id}">Rədd</button>` : ""}</td></tr>`).join("")}</table></div>` : `<p class="mut">Sorğu yoxdur</p>`}</div>
+    <p class="mut">“Ödənildi” — pulu bank tətbiqi ilə özünüz köçürdükdən sonra basın: məbləğ sürücünün balansından çıxılır. “Avtomatik köçür” — Epoint vasitəsilə sürücünün saxlanmış kartına göndərir (Epoint aktiv olandan sonra).</p>`;
+}
+document.addEventListener("click", async (e) => {
+  const t = e.target.closest("[data-wp],[data-wr],[data-wa]"); if (!t) return;
+  const id = t.dataset.wp || t.dataset.wr || t.dataset.wa, w = A.wds.find((x) => x.id === id); if (!w) return;
+  if (t.dataset.wp) { if (!confirm(`${money(w.amount)} ₼ ${w.cardMask || ""} kartına köçürüldü? Məbləğ sürücünün balansından çıxılacaq.`)) return; try { await walletOp(w.uid, -(+w.amount), "withdraw", "Pul çıxarma · " + (w.cardMask || "")); await updateDoc(doc(db, "taxiWithdrawals", id), { status: "paid", paidAtMs: Date.now(), by: A.me.email || "", cardNumber: "" }); toast("Ödənildi ✅"); } catch (er) { toast(err(er), 4000); } }
+  if (t.dataset.wr) { const why = prompt("Rədd səbəbi:"); if (!why) return; try { await updateDoc(doc(db, "taxiWithdrawals", id), { status: "rejected", reason: why, by: A.me.email || "", cardNumber: "" }); toast("Rədd edildi"); } catch (er) { toast(err(er)); } }
+  if (t.dataset.wa) { if (!confirm("Epoint ilə avtomatik köçürülsün?")) return; try { await callFn("taxiPayout", { withdrawalId: id }); toast("Köçürmə göndərildi"); } catch (er) { toast(err(er), 4500); } }
+});
+
+/* ---------------- Onlayn ödənişlər ---------------- */
+function pOnline() {
+  const R = A.rides.filter((r) => r.pay === "online"), c = (s) => R.filter((r) => (r.payStatus || "pending") === s).length;
+  const L = R.filter((r) => A.f === "all" || (r.payStatus || "pending") === A.f);
+  const promoDue = A.rides.filter((r) => r.status === "completed" && (+r.promoDiscount || 0) > 0 && !r.promoPaid && r.driverId);
+  return head("Onlayn ödənişlər və promo kompensasiyası") + `<div class="grid"><div class="kpi"><span>Onlayn alınıb</span><b>${money(R.filter((r) => r.payStatus === "paid").reduce((a, r) => a + (+r.finalPrice || +r.price || 0), 0))} ₼</b></div><div class="kpi"><span>Uğursuz</span><b>${c("failed")}</b></div><div class="kpi"><span>Promo kompensasiyası gözləyir</span><b>${money(promoDue.reduce((a, r) => a + (+r.promoComp || +r.promoDiscount || 0), 0))} ₼</b><small>${promoDue.length} səfər</small></div><div class="kpi"><span>Kartla ödəniş</span><b style="font-size:17px">${A.settings.cardPayments ? '<span class="bd g">Aktiv</span>' : '<span class="bd r">Söndürülüb</span>'}</b><small>Parametrlərdən</small></div></div>
+  <div class="card"><div class="row" style="justify-content:space-between;align-items:center"><h3 style="margin:0">🎁 Promo kompensasiyası (sürücülərə ödəniləcək)</h3>${promoDue.length ? `<button class="btn g" id="pcAll">Hamısını balansa yaz</button>` : ""}</div>${ridesTable(promoDue)}</div>
+  ${tabs([["all", "Hamısı", R.length], ["pending", "Gözləyir", c("pending")], ["paid", "Alındı", c("paid")], ["failed", "Uğursuz", c("failed")]])}<div class="card">${ridesTable(L.slice(0, 200))}</div>`;
+}
+document.addEventListener("click", (e) => { if (e.target.id === "pcAll") promoComp(A.rides); });
+
+/* ---------------- Promo kodlar ---------------- */
+function pPromos() {
+  return head("Promo kodlar", `<button class="btn" id="prNew">+ Yeni promo kod</button><button class="btn s" id="prBulk">Toplu kod yarat</button>`) + `<div class="card"><div class="tw"><table><tr><th>Kod</th><th>Endirim</th><th>İstifadə</th><th>Şərtlər</th><th>Müddət</th><th>Mənbə</th><th>Status</th><th></th></tr>${A.promos.map((p) => `<tr><td><b style="font-family:monospace">${esc(p.id)}</b><br><small class="mut">${esc(p.title)}</small></td><td>${+p.percent >= 100 ? '<span class="bd g">PULSUZ</span>' : p.percent + "%"}${p.maxAzn ? ` · max ${money(p.maxAzn)} ₼` : ""}</td><td>${p.uses || 0}${p.maxUses ? " / " + p.maxUses : ""}</td><td class="mut">${p.firstRideOnly ? "ilk səfər · " : ""}${p.perUser > 1 ? p.perUser + " dəfə/nəfər" : "1 dəfə/nəfər"}${(p.cls || []).length ? " · " + p.cls.map((c) => CLASSES[c]).join(", ") : ""}</td><td>${p.expiresAtMs ? fd(p.expiresAtMs, true) : "∞"}</td><td class="mut">${esc(p.source || "admin")}</td><td><span class="bd ${p.active === false ? "r" : "g"}">${p.active === false ? "Söndürülüb" : "Aktiv"}</span></td><td><button class="btn s sm" data-pe="${esc(p.id)}">Dəyiş</button> <button class="btn s sm" data-pt="${esc(p.id)}">${p.active === false ? "Aç" : "Söndür"}</button> <button class="btn r sm" data-pd="${esc(p.id)}">Sil</button></td></tr>`).join("") || `<tr><td colspan="8" class="mut">Promo kod yoxdur</td></tr>`}</table></div></div>`;
+}
+function promoForm(p) {
+  p = p || {}; const exp = p.expiresAtMs ? new Date(p.expiresAtMs + 4 * 3600000).toISOString().slice(0, 10) : "";
+  drawer(`<h2>${p.id ? "Promo kodu dəyiş" : "Yeni promo kod"}</h2><div class="card">
+    <div class="row"><div><label>Kod</label><input id="fC" style="text-transform:uppercase" value="${esc(p.id || "")}" ${p.id ? "disabled" : ""} placeholder="PULSUZ10"></div><div><label>Başlıq (müştəri görür)</label><input id="fT" value="${esc(p.title || "")}" placeholder="Pulsuz gediş"></div></div>
+    <div class="row"><div><label>Endirim %</label><input id="fP" type="number" value="${p.percent != null ? p.percent : 100}"></div><div><label>Maksimum endirim ₼ (0 = limitsiz)</label><input id="fM" type="number" step="0.1" value="${p.maxAzn != null ? p.maxAzn : 10}"></div></div>
+    <div class="row"><div><label>Ümumi istifadə limiti (0 = limitsiz)</label><input id="fU" type="number" value="${p.maxUses || 0}"></div><div><label>Bir nəfər neçə dəfə</label><input id="fPU" type="number" value="${p.perUser || 1}"></div></div>
+    <div class="row"><div><label>Son tarix</label><input id="fE" type="date" value="${exp}"></div><div><label>Siniflər (boş = hamısı)</label><select id="fK" multiple size="3">${Object.entries(CLASSES).map(([k, v]) => `<option value="${k}" ${(p.cls || []).includes(k) ? "selected" : ""}>${v}</option>`).join("")}</select></div></div>
+    <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="fF" style="width:auto" ${p.firstRideOnly ? "checked" : ""}> Yalnız ilk səfər üçün</label>
+    <p class="mut">Pulsuz gediş üçün: endirim 100%, maksimum məbləği yazın (məs. 10 ₼). Sürücü tam qiyməti alır — fərq şirkət tərəfindən sürücünün balansına yazılır (Onlayn ödənişlər → Promo kompensasiyası).</p>
+    <button class="btn" id="fGo">Yadda saxla</button></div>`);
+  $("fGo").onclick = async () => {
+    const code = ($("fC").value || "").trim().toUpperCase().replace(/[^A-Z0-9_-]/g, ""); if (code.length < 3) return toast("Kod ən azı 3 simvol");
+    const e = $("fE").value, v = { title: $("fT").value.trim(), percent: Math.min(100, Math.max(0, +$("fP").value || 0)), maxAzn: Math.max(0, +$("fM").value || 0), maxUses: Math.max(0, parseInt($("fU").value) || 0), perUser: Math.max(1, parseInt($("fPU").value) || 1), expiresAtMs: e ? new Date(e + "T23:59:59+04:00").getTime() : 0, cls: [...$("fK").selectedOptions].map((o) => o.value), firstRideOnly: $("fF").checked, active: p.active !== false };
+    try { if (p.id) await updateDoc(doc(db, "taxiPromos", code), v); else { const ex = await getDoc(doc(db, "taxiPromos", code)); if (ex.exists()) return toast("Bu kod artıq var"); await setDoc(doc(db, "taxiPromos", code), { ...v, uses: 0, usedBy: {}, source: "admin", createdAtMs: Date.now(), createdBy: A.me.email || "" }); } closeDr(); toast("Yadda saxlandı"); } catch (er) { toast(err(er)); }
+  };
+}
+document.addEventListener("click", async (e) => {
+  const t = e.target; if (!t || !t.closest) return;
+  if (t.id === "prNew") promoForm();
+  if (t.id === "prBulk") { const n = parseInt(prompt("Neçə kod yaradılsın? (hər biri 1 dəfəlik)", "50")) || 0; if (!n) return; const pre = (prompt("Kod prefiksi:", "YT") || "YT").toUpperCase().replace(/[^A-Z0-9]/g, ""); const mx = +(prompt("Maksimum endirim ₼ (100% endirim, pulsuz gediş):", "10") || 10); let ok = 0; const out = []; for (let i = 0; i < Math.min(n, 500); i++) { const code = pre + "-" + Math.random().toString(36).slice(2, 8).toUpperCase(); try { await setDoc(doc(db, "taxiPromos", code), { title: "Pulsuz gediş", percent: 100, maxAzn: mx, maxUses: 1, perUser: 1, uses: 0, usedBy: {}, active: true, source: "admin-bulk", createdAtMs: Date.now(), createdBy: A.me.email || "" }); out.push(code); ok++; } catch (er) { toast(err(er)); break; } } if (out.length) { const b = new Blob([out.join("\n")], { type: "text/plain" }), a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "youtaxi-kodlar.txt"; a.click(); } toast(ok + " kod yaradıldı"); }
+  const pe = t.closest("[data-pe]"); if (pe) promoForm(A.promos.find((p) => p.id === pe.dataset.pe));
+  const pt = t.closest("[data-pt]"); if (pt) { const p = A.promos.find((x) => x.id === pt.dataset.pt); updateDoc(doc(db, "taxiPromos", p.id), { active: p.active === false }).catch((er) => toast(err(er))); }
+  const pd = t.closest("[data-pd]"); if (pd && confirm("Promo kod silinsin?")) deleteDoc(doc(db, "taxiPromos", pd.dataset.pd)).then(() => toast("Silindi")).catch((er) => toast(err(er)));
+  if (t.id === "csvR") csv("youtaxi-sifarisler.csv", [["ID", "Tarix", "Müştəri", "Telefon", "Haradan", "Haraya", "Km", "Sinif", "Sürücü", "Nömrə", "Qiymət", "Yekun", "Promo", "Promo endirim", "Ödəniş", "Status"], ...A.rides.map((r) => [r.id, fd(r.createdAtMs), r.name, r.phone, (r.pickup || {}).addr, (r.dropoff || {}).addr, r.km, r.clsName, (r.driver || {}).name, (r.driver || {}).plate, r.price, r.finalPrice, r.promo, r.promoDiscount, r.pay, r.status])]);
+  if (t.id === "csvD") csv("youtaxi-suruculer.csv", [["UID", "Ad", "Telefon", "E-poçt", "FİN", "VÖEN", "Avtomobil", "İl", "Nömrə", "Sinif", "Status", "Paket bitir", "Reytinq"], ...A.drivers.map((d) => [d.id, d.name, d.phone, d.email, d.fin, d.voen, d.car, d.carYear, d.plate, d.cls, d.status || (d.approved ? "approved" : ""), fd(d.paidUntilMs), d.rating])]);
+});
+function csv(name, rows) { const t = "﻿" + rows.map((r) => r.map((v) => `"${String(v == null ? "" : v).replace(/"/g, '""')}"`).join(";")).join("\n"); const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([t], { type: "text/csv;charset=utf-8" })); a.download = name; a.click(); }
+
+/* ---------------- Müştərilər ---------------- */
+function pCustomers() {
+  const m = {}; for (const r of A.rides) { const x = m[r.uid] || (m[r.uid] = { uid: r.uid, name: r.name, phone: r.phone, email: r.email, n: 0, done: 0, canc: 0, sum: 0, last: 0 }); x.n++; if (r.status === "completed") { x.done++; x.sum += +r.finalPrice || +r.price || 0; } if (r.status === "cancelled" && r.cancelledBy === "customer") x.canc++; x.last = Math.max(x.last, r.createdAtMs || 0); }
+  const L = Object.values(m).filter((x) => match(x, ["name", "phone", "email"])).sort((a, b) => b.last - a.last);
+  return head("Müştərilər", `<span class="mut">son 45 gün · ${L.length} nəfər</span>`) + `<div class="sbar"><input id="srch" placeholder="Axtar: ad, telefon, e-poçt"></div><div class="card"><div class="tw"><table><tr><th>Müştəri</th><th>Sifariş</th><th>Tamamlanan</th><th>Ləğv</th><th>Xərclədi</th><th>Son sifariş</th></tr>${L.map((x) => `<tr><td><b>${esc(x.name)}</b><br><small class="mut">${esc(x.phone)} · ${esc(x.email)}</small></td><td>${x.n}</td><td>${x.done}</td><td>${x.canc ? `<span class="bd ${x.canc > 3 ? "r" : ""}">${x.canc}</span>` : 0}</td><td>${money(x.sum)} ₼</td><td>${fd(x.last)}</td></tr>`).join("")}</table></div></div>`;
+}
+/* ---------------- Rəylər ---------------- */
+function pReviews() {
+  const R = A.rides.filter((r) => r.rating).sort((a, b) => (b.ratedAtMs || 0) - (a.ratedAtMs || 0)), low = R.filter((r) => r.rating <= 3);
+  const L = A.f === "low" ? low : R;
+  return head("Rəylər və şikayətlər") + tabs([["all", "Hamısı", R.length], ["low", "Şikayət (≤3⭐)", low.length]]) + `<div class="card"><div class="tw"><table><tr><th>Tarix</th><th>Qiymət</th><th>Rəy</th><th>Sürücü</th><th>Müştəri</th></tr>${L.map((r) => `<tr class="cl" data-ride="${r.id}"><td>${fd(r.ratedAtMs || r.completedAtMs)}</td><td>${"⭐".repeat(r.rating)}</td><td style="max-width:360px">${esc(r.feedback) || '<span class="mut">—</span>'}${r.tip ? `<br><small class="bd g">bəxşiş ${money(r.tip)} ₼</small>` : ""}</td><td>${esc((r.driver || {}).name)}</td><td>${esc(r.name)}</td></tr>`).join("") || `<tr><td colspan="5" class="mut">Rəy yoxdur</td></tr>`}</table></div></div>`;
+}
+/* ---------------- AYNA hesabatı ---------------- */
+function pAyna() {
+  return head("AYNA hesabatı") + `<div class="card"><h3>Taksi sifarişi operatorunun AYNA-ya məlumat ötürməsi</h3>
+  <p class="mut">Nazirlər Kabinetinin qərarına əsasən taksi sifarişi operatorları hər sifariş üzrə adsızlaşdırılmış məlumatları (sifariş statusları və vaxtları, tarif, gediş haqqı, sürücünün sürücülük vəsiqəsinin seriya və nömrəsi, iş və istirahət vaxtı və s.) “AYNA” informasiya sisteminə real vaxtda ötürməlidir. Real vaxt inteqrasiyası üçün AYNA-dan API girişi almaq lazımdır. Hələlik aşağıdakı düymə ilə lazımi sahələri CSV kimi yükləyə bilərsiniz.</p>
+  <div class="row"><div><label>Başlanğıc</label><input type="date" id="ayA" value="${new Date(monthStart() + 4 * 3600000).toISOString().slice(0, 10)}"></div><div><label>Son</label><input type="date" id="ayB" value="${new Date(Date.now() + 4 * 3600000).toISOString().slice(0, 10)}"></div><div><button class="btn" id="ayGo">⬇️ CSV yüklə</button></div></div></div>`;
+}
+document.addEventListener("click", async (e) => {
+  if (e.target.id !== "ayGo") return;
+  const a = new Date($("ayA").value + "T00:00:00+04:00").getTime(), b = new Date($("ayB").value + "T23:59:59+04:00").getTime();
+  const lic = {}; try { const sn = await getDocs(query(collection(db, "taxiDriverDocs"), where("type", "==", "license"))); sn.forEach((d) => { const v = d.data(); lic[v.uid] = v.number || ""; }); } catch (er) {}
+  const R = A.rides.filter((r) => (r.createdAtMs || 0) >= a && (r.createdAtMs || 0) <= b);
+  csv("ayna-hesabat.csv", [["Sifariş ID", "Status", "Yaradılıb", "Qəbul", "Çatdı", "Başladı", "Bitdi", "Ləğv", "Tarif (₼/km)", "Gediş haqqı", "Məsafə km", "Götürülmə (lat,lng)", "Təyinat (lat,lng)", "Sürücülük vəsiqəsi", "Nömrə nişanı"], ...R.map((r) => [r.id, r.status, fd(r.createdAtMs), fd(r.acceptedAtMs), fd(r.arrivedAtMs), fd(r.startedAtMs), fd(r.completedAtMs), fd(r.cancelledAtMs), r.perKm, r.finalPrice || r.price, r.km, r.pickup ? r.pickup.lat + "," + r.pickup.lng : "", r.dropoff ? r.dropoff.lat + "," + r.dropoff.lng : "", lic[r.driverId] || "", (r.driver || {}).plate || ""])]);
+});
+
+/* ---------------- Tariflər və parametrlər ---------------- */
+function pSettings() {
+  const s = A.settings, cls = DEF_SET.classes.map((c) => ({ ...c, ...((s.classes || []).find((x) => x.id === c.id) || {}) }));
+  const f = (k, t, step, hint) => `<div><label>${t}</label><input data-k="${k}" type="number" step="${step || 0.01}" value="${s[k] != null ? s[k] : ""}">${hint ? `<small class="mut">${hint}</small>` : ""}</div>`;
+  return head("Tariflər və parametrlər", `<button class="btn" id="sSave">💾 Yadda saxla</button>`) + `
+  <div class="card"><h3>💰 Biznes modeli</h3><div class="row">${f("weeklyFee", "Həftəlik paket haqqı (₼)", 0.5)}${f("trialDays", "Yeni sürücüyə pulsuz günlər", 1)}${f("commissionPct", "Komissiya % (0 = yoxdur)", 0.5)}${f("minWithdraw", "Minimum pul çıxarma (₼)", 0.5)}</div>
+    <label style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" id="sCard" style="width:auto" ${s.cardPayments ? "checked" : ""}> Onlayn kart ödənişləri aktivdir (Epoint qoşulandan və Cloud Functions yayımlanandan sonra açın)</label></div>
+  <div class="card"><h3>🚕 Siniflər — 1 km qiyməti (₼)</h3><div class="row">${cls.map((c) => `<div><label>${esc(c.name)}</label><input data-cls="${c.id}" type="number" step="0.05" value="${c.rate}"></div>`).join("")}</div></div>
+  <div class="card"><h3>📐 Qiymət hesablanması</h3><div class="row">${f("discountPct", "Daimi endirim %", 1, "Qiymət həmişə endirimli göstərilir")}${f("minKm", "Minimum km", 0.1)}${f("minFare", "Minimum qiymət ₼ (endirimdən əvvəl)", 0.1)}${f("airCut", "Düz xətdən çıxılan km", 0.05)}</div>
+    <div class="row">${f("peakFactor", "Pik saat əmsalı", 0.05)}${f("rainFactor", "Yağış əmsalı", 0.05)}${f("extraFee", "Böyük baqaj əlavəsi ₼", 0.1)}<div><label>Yağış rejimi</label><select data-k="rainMode"><option value="auto" ${s.rainMode === "auto" ? "selected" : ""}>Avtomatik (hava proqnozu)</option><option value="on" ${s.rainMode === "on" ? "selected" : ""}>Həmişə açıq</option><option value="off" ${s.rainMode === "off" ? "selected" : ""}>Söndürülüb</option></select></div></div>
+    <div class="row">${f("waitFree", "Pulsuz gözləmə (dəq)", 1)}${f("waitPerMin", "Sonrakı hər dəqiqə ₼", 0.05)}${f("maxCarAge", "Avtomobilin maks. yaşı", 1)}<div><label>Dəstək WhatsApp</label><input data-k="whatsapp" data-str="1" value="${esc(s.whatsapp || "")}"></div></div></div>
+  <div class="card"><h3>👮 Adminlər</h3><p class="mut">Admin əlavə etmək: Firebase Console → Firestore → <b>admins</b> kolleksiyası → sənəd ID = istifadəçinin UID-i, sahə <code>active: true</code>. Go Route admin paneli ilə eyni siyahıdır.</p></div>`;
+}
+document.addEventListener("click", async (e) => {
+  if (e.target.id !== "sSave") return;
+  const v = {}; document.querySelectorAll("[data-k]").forEach((i) => { v[i.dataset.k] = i.dataset.str || i.tagName === "SELECT" ? i.value : +i.value; });
+  v.cardPayments = $("sCard").checked;
+  const prev = A.settings.classes || [];
+  v.classes = DEF_SET.classes.map((c) => ({ ...((prev.find((x) => x.id === c.id)) || {}), id: c.id, rate: +document.querySelector(`[data-cls="${c.id}"]`).value || c.rate }));
+  try { await setDoc(doc(db, "settings", "taxi"), { ...v, updatedAtMs: Date.now(), updatedBy: A.me.email || "" }, { merge: true }); toast("Parametrlər yadda saxlandı ✅"); } catch (er) { toast(err(er)); }
+});
+</script>
+</body>
+</html>
