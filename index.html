@@ -391,9 +391,82 @@ textarea.inp{height:auto;padding:12px 16px;min-height:80px}
 .tnote.warn{color:#ffd38a}
 .svc .old{display:block;font-size:10px;font-weight:700;color:var(--mut2);text-decoration:line-through;margin-top:-1px}
 .cl small.pk s{color:var(--mut2);font-weight:600;margin-left:2px}
+
+/* ===== v5: 3D premium ===== */
+.i3{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.22em;line-height:1;flex-shrink:0;font-style:normal}
+.i3 svg{width:100%;height:100%;display:block;overflow:visible;filter:drop-shadow(0 1.5px 1px rgba(0,0,0,.55)) drop-shadow(0 4px 6px rgba(0,0,0,.28))}
+.cbtn .i3{width:24px;height:24px}
+.rt button .i3{width:1em;height:1em}
+.banner .e .i3,.prm .pe .i3{width:1.15em;height:1.15em}
+
+/* 3D düymələr: qalınlıq + basılma effekti */
+.cbtn{background:linear-gradient(165deg,rgba(54,88,86,.97),rgba(9,25,25,.98));border:1px solid rgba(255,255,255,.16);
+  box-shadow:0 14px 24px -8px rgba(0,0,0,.9),0 3px 0 rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.24),inset 0 -2px 0 rgba(0,0,0,.4);transition:transform .12s,box-shadow .12s}
+.cbtn:active{transform:translateY(3px);box-shadow:0 5px 10px -6px #000,0 0 0 rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.15)}
+.cbtn svg{filter:drop-shadow(0 2px 1px rgba(0,0,0,.7))}
+.cta{margin-bottom:7px;box-shadow:0 7px 0 #A67300,0 24px 34px -12px rgba(255,194,14,.8),inset 0 2px 0 rgba(255,255,255,.55),inset 0 -4px 0 rgba(0,0,0,.12);transition:transform .1s,box-shadow .1s}
+.cta:active{transform:translateY(5px);box-shadow:0 2px 0 #A67300,0 10px 18px -10px rgba(255,194,14,.8),inset 0 2px 0 rgba(255,255,255,.45)}
+.cta:disabled{box-shadow:0 4px 0 #6b5a1f,inset 0 2px 0 rgba(255,255,255,.2)}
+.ghost{box-shadow:0 4px 0 rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.14);transition:transform .1s,box-shadow .1s}
+.ghost:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.1)}
+.ghost.danger{box-shadow:0 4px 0 #4a0c1d,0 16px 26px -12px rgba(142,31,62,.9),inset 0 1px 0 rgba(255,255,255,.22)}
+.svc button,.cl,.act,.opt,.pf,.chip,.qp,.from,.where,.prm,.hc,.apr,.near,.banner,.trip,.status{transition:transform .15s,box-shadow .2s,border-color .2s,background .2s}
+.svc button,.act,.opt,.pf,.chip,.qp{box-shadow:0 5px 0 rgba(0,0,0,.38),0 14px 22px -14px #000,inset 0 1px 0 rgba(255,255,255,.12)}
+.svc button:active,.act:active,.opt:active,.pf:active,.chip:active,.qp:active,.cl:active{transform:translateY(3px) scale(.985);box-shadow:0 1px 0 rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.1)}
+.svc button.on,.cl.on{box-shadow:0 5px 0 rgba(166,115,0,.7),0 18px 30px -12px rgba(255,194,14,.75),inset 0 1px 0 rgba(255,255,255,.28)}
+.cl{box-shadow:0 5px 0 rgba(0,0,0,.35),0 16px 26px -16px #000,inset 0 1px 0 rgba(255,255,255,.1)}
+.from,.where,.near,.banner,.trip,.status,.prm,.hc,.apr{box-shadow:0 4px 0 rgba(0,0,0,.3),0 14px 24px -16px #000,inset 0 1px 0 rgba(255,255,255,.1)}
+.where:active,.from:active{transform:translateY(2px)}
+.sheet{box-shadow:0 -30px 70px -20px rgba(0,0,0,.95),0 -2px 0 rgba(255,194,14,.12),inset 0 1px 0 rgba(255,255,255,.12)}
+.sb>section:not(.hidden){animation:rise3d .5s cubic-bezier(.2,.8,.2,1);transform-origin:50% 100%}
+@keyframes rise3d{from{opacity:0;transform:perspective(900px) rotateX(10deg) translateY(18px)}to{opacity:1;transform:none}}
+
+/* 3D ikon plitələri */
+.mi .e,.qp .ic,.prm .pe,.ri .ic,.where .ic{background:linear-gradient(155deg,rgba(255,255,255,.17),rgba(255,255,255,.03));
+  box-shadow:0 7px 12px -5px #000,inset 0 1px 0 rgba(255,255,255,.22),inset 0 -3px 0 rgba(0,0,0,.28);font-size:20px}
+.where .ic{background:var(--grad-pink);box-shadow:0 8px 16px -6px rgba(255,95,162,.7),inset 0 1px 0 rgba(255,255,255,.4),inset 0 -3px 0 rgba(0,0,0,.2)}
+.mi .e .i3,.qp .ic .i3,.ri .ic .i3,.prm .pe .i3{transition:transform .25s cubic-bezier(.2,1.4,.4,1)}
+.mi:hover .e .i3,.mi:active .e .i3{transform:translateY(-2px) scale(1.14) rotate(-6deg)}
+.svc button .e .i3{width:1.2em;height:1.2em}
+.act .e{font-size:22px}
+.act:active .e .i3{transform:scale(1.2) rotate(8deg)}
+.banner .e{filter:drop-shadow(0 6px 6px rgba(0,0,0,.45))}
+
+/* 3D avtomobil kartları */
+.cl .car,.svc button .car{filter:drop-shadow(0 7px 5px rgba(0,0,0,.55))}
+.cl.on .car,.svc button.on .car{animation:floaty 2.6s ease-in-out infinite}
+@keyframes floaty{50%{transform:translateY(-3px) rotate(-1.4deg)}}
+
+/* xəritə markerləri */
+.mk-car svg{filter:drop-shadow(0 8px 6px rgba(0,0,0,.55))}
+.pin{position:relative;background-image:linear-gradient(135deg,rgba(255,255,255,.28),transparent 45%),var(--bg-pin,none)}
+.pin::after{content:"";position:absolute;left:8px;top:7px;width:13px;height:7px;border-radius:50%;background:rgba(255,255,255,.5);transform:rotate(35deg);filter:blur(.5px)}
+.pin.a{--bg-pin:var(--grad)} .pin.b{--bg-pin:var(--grad-pink)}
+.bpin{box-shadow:0 14px 22px -6px rgba(255,194,14,.8),inset 0 3px 0 rgba(255,255,255,.55),inset 0 -5px 0 rgba(0,0,0,.2)}
+.mk-me{background:radial-gradient(circle at 35% 30%,#fff1c2,#F59E0B 55%,#9a5a00)}
+.rlbl{box-shadow:0 5px 0 #A67300,0 14px 22px -8px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.5)}
+
+/* 3D xəritə idarəetməsi */
+.mctl{position:fixed;right:14px;top:calc(76px + var(--safe-t));z-index:9;display:flex;flex-direction:column;gap:10px}
+.mctl .cbtn{font-family:Sora,sans-serif;font-weight:800;font-size:14px;color:var(--ink)}
+.mctl .cbtn.on{background:var(--grad);color:#03110E;box-shadow:0 3px 0 #A67300,0 14px 22px -8px rgba(255,194,14,.85),inset 0 1px 0 rgba(255,255,255,.55)}
+#compBtn svg{transition:transform .15s linear;fill:none;stroke:none}
+#d3Btn{letter-spacing:.02em}
+#map{perspective:1200px}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<linearGradient id="gY" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE680"/><stop offset="1" stop-color="#E09A00"/></linearGradient>
+<linearGradient id="gP" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF9CC8"/><stop offset="1" stop-color="#C72E78"/></linearGradient>
+<linearGradient id="gB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7DD0FF"/><stop offset="1" stop-color="#1D63D6"/></linearGradient>
+<linearGradient id="gG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8CF5B4"/><stop offset="1" stop-color="#12975A"/></linearGradient>
+<linearGradient id="gR" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF9A9A"/><stop offset="1" stop-color="#C41E3A"/></linearGradient>
+<linearGradient id="gO" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFC27A"/><stop offset="1" stop-color="#D9610C"/></linearGradient>
+<linearGradient id="gV" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#D2B0FF"/><stop offset="1" stop-color="#6C3BD1"/></linearGradient>
+<linearGradient id="gS" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#8C99A8"/></linearGradient>
+<linearGradient id="gD" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#55666F"/><stop offset="1" stop-color="#121A20"/></linearGradient>
+</defs></svg>
 <div class="splash" id="splash"><img src="icon-192.png" alt=""><h1>You<span>taxi</span></h1><p>Bakıda taksi</p></div>
 
 <div id="map"></div>
@@ -405,6 +478,11 @@ textarea.inp{height:auto;padding:12px 16px;min-height:80px}
   <button class="cbtn" id="shareBtn" aria-label="Yerimi paylaş"><svg viewBox="0 0 24 24"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v14"/></svg></button>
 </div>
 <button class="mapnote hidden" id="mapNote">🔑 Google API problemi · yoxla</button>
+<div class="mctl hidden" id="mctl">
+  <button class="cbtn on" id="d3Btn" aria-label="3D / 2D xəritə">3D</button>
+  <button class="cbtn" id="compBtn" aria-label="Şimala çevir"><svg viewBox="0 0 24 24" id="compSvg"><path d="M12 2.5l4.6 10H7.4z" fill="#FF5C7A"/><path d="M12 21.5l-4.6-10h9.2z" fill="#cfe3e0"/><circle cx="12" cy="12" r="1.6" fill="#10272a"/></svg></button>
+  <button class="cbtn" id="trfBtn" aria-label="Tıxac qatı">🚦</button>
+</div>
 <button class="cbtn locate" id="locBtn" aria-label="Mənim yerim"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7.5"/></svg></button>
 
 <!-- ALT PANEL -->
@@ -524,7 +602,7 @@ textarea.inp{height:auto;padding:12px 16px;min-height:80px}
   <button class="mi" data-go="support"><span class="e">💬</span>Dəstək</button>
   <button class="mi out" data-go="delacc" id="miDel"><span class="e">🗑️</span>Hesabı sil</button>
   <button class="mi out" data-go="logout" id="miOut"><span class="e">🚪</span>Çıxış</button>
-  <div class="dfoot">YouTaxi · v4.0 · <a class="lnk" href="privacy-policy.html" target="_blank">Gizlilik</a></div>
+  <div class="dfoot">YouTaxi · v5.0 3D · <a class="lnk" href="privacy-policy.html" target="_blank">Gizlilik</a></div>
 </nav>
 
 <div id="modalRoot"></div>
@@ -836,6 +914,8 @@ const STYLE_DAY = [
   { featureType: "transit", stylers: [{ visibility: "off" }] },
   { featureType: "water", elementType: "geometry", stylers: [{ color: "#a9d8ea" }] }
 ];
+const GMAPS_MAP_ID = "DEMO_MAP_ID";   /* 3D (vektor) xəritə üçün. Öz Map ID-nizi Google Cloud → Map Management-dən yaradıb bura yazın */
+const M3 = { on: localStorage.getItem("ytMap3d") !== "0", traffic: false, layer: null, tilt: 55 };
 let map, geocoder, HtmlMk = null, meMk = null, routeLines = [], pins = [], dashTimer = null, radarMk = null, driverMk = null, mapsOK = false;
 /* Google Maps xətasının dəqiq səbəbini tuturuq (konsola yazdığı kod) */
 const _ce = console.error.bind(console);
@@ -888,10 +968,14 @@ async function initMap() {
   } catch (e) { console.warn(e); mapFail((e && e.message) || "Google Maps yüklənmədi"); return; }
 }
 function buildMap() {
-  map = new google.maps.Map($("map"), {
-    center: BAKU, zoom: 14, disableDefaultUI: true, clickableIcons: false, gestureHandling: "greedy",
-    styles: S.mapDark ? STYLE_DARK : STYLE_DAY, backgroundColor: S.mapDark ? "#10272a" : "#f3f1ea", keyboardShortcuts: false
-  });
+  const opts = {
+    center: BAKU, zoom: M3.on ? 16 : 14, disableDefaultUI: true, clickableIcons: false, gestureHandling: "greedy",
+    backgroundColor: S.mapDark ? "#10272a" : "#f3f1ea", keyboardShortcuts: false,
+    mapId: GMAPS_MAP_ID, tilt: M3.on ? M3.tilt : 0, heading: 0, isFractionalZoomEnabled: true, rotateControl: false
+  };
+  try { if (google.maps.RenderingType) opts.renderingType = google.maps.RenderingType.VECTOR; } catch (e) {}
+  if (GMAPS_MAP_ID === "DEMO_MAP_ID" && google.maps.ColorScheme) opts.colorScheme = S.mapDark ? google.maps.ColorScheme.DARK : google.maps.ColorScheme.LIGHT;
+  map = new google.maps.Map($("map"), opts);
   geocoder = new google.maps.Geocoder();
   mapsOK = true;
   setTimeout(() => { if (map && google.maps.event) google.maps.event.trigger(map, "resize"); }, 400);
@@ -904,13 +988,16 @@ function buildMap() {
     $("cpin").classList.remove("lift");
     if (S.pickMode) pickReverse(); else if (S.view === "home") pinIdle();
   });
+  map.addListener("heading_changed", () => { const h = map.getHeading() || 0; $("map").style.setProperty("--mh", h + "deg"); const c = $("compSvg"); if (c) c.style.transform = `rotate(${-h}deg)`; });
+  map.addListener("tilt_changed", () => { const t = map.getTilt() || 0; $("d3Btn").classList.toggle("on", t > 1); $("d3Btn").textContent = t > 1 ? "3D" : "2D"; });
+  $("mctl").classList.remove("hidden"); $("d3Btn").classList.toggle("on", M3.on); $("d3Btn").textContent = M3.on ? "3D" : "2D";
   pinShow();
   if (S.pos) placeMe();
   /* GPS xəritədən əvvəl gəlibsə, ünvanı indi dəqiqləşdir */
   if (S.pick && S.pick.addr === "Mənim yerim") reverse(S.pick).then((a) => { if (a && S.pick && S.pick.addr === "Mənim yerim") S.pick.addr = a; });
   if (S.route && S.view !== "home" && S.view !== "opts") drawRoute();   // səfər bərpa olunubsa (xəritə gec gəlib)
 }
-function setMapStyle() { if (!map) return; map.setOptions({ styles: S.mapDark ? STYLE_DARK : STYLE_DAY, backgroundColor: S.mapDark ? "#10272a" : "#f3f1ea" }); $("msT").textContent = S.mapDark ? "Gecə" : "Gündüz"; }
+function setMapStyle() { if (!map) return; if (GMAPS_MAP_ID) { $("msT").textContent = S.mapDark ? "Gecə" : "Gündüz"; setTimeout(() => location.reload(), 120); return; } map.setOptions({ styles: S.mapDark ? STYLE_DARK : STYLE_DAY, backgroundColor: S.mapDark ? "#10272a" : "#f3f1ea" }); $("msT").textContent = S.mapDark ? "Gecə" : "Gündüz"; }
 function placeMe() {
   if (!map || !HtmlMk || !S.pos) return;
   if (!meMk) { meMk = new HtmlMk(S.pos, "", "mk-me", 5); meMk.setMap(map); } else meMk.setPos(S.pos);
@@ -1173,14 +1260,22 @@ function runCar(path) {
     const a = path[i - 1], b = path[i], sf = seg[i - 1] ? (k - tot[i - 1]) / seg[i - 1] : 0;
     const p = { lat: a.lat + (b.lat - a.lat) * sf, lng: a.lng + (b.lng - a.lng) * sf };
     const hd = Math.atan2((b.lng - a.lng) * Math.cos(a.lat * Math.PI / 180), b.lat - a.lat) * 180 / Math.PI;
-    carMk.setPos(p); const r = carMk.el.firstChild; if (r) { r.style.transform = `rotate(${hd}deg)`; r.style.opacity = f > 1 ? 0 : 1; }
+    carMk.setPos(p); const r = carMk.el.firstChild; if (r) { r.style.transform = `rotate(calc(${hd}deg - var(--mh,0deg)))`; r.style.opacity = f > 1 ? 0 : 1; }
     carRun = requestAnimationFrame(step);
   };
   carRun = requestAnimationFrame(step);
 }
 
 /* ---------------- Yaxındakı sürücülər (canlı) ---------------- */
-const CAR_SVG = (c) => `<svg viewBox="0 0 64 64"><g transform="translate(32 32)"><rect x="-11" y="-22" width="22" height="44" rx="9" fill="${c}"/><rect x="-8.5" y="-14" width="17" height="10" rx="3" fill="#0a1a19" opacity=".85"/><rect x="-8.5" y="6" width="17" height="8" rx="3" fill="#0a1a19" opacity=".7"/><rect x="-9" y="-21" width="6" height="3" rx="1.5" fill="#fff8d6"/><rect x="3" y="-21" width="6" height="3" rx="1.5" fill="#fff8d6"/><rect x="-9" y="18.5" width="5" height="2.5" rx="1" fill="#ff4d6d"/><rect x="4" y="18.5" width="5" height="2.5" rx="1" fill="#ff4d6d"/></g></svg>`;
+function shade(h, a) {
+  if (!/^#[0-9a-f]{6}$/i.test(h || "")) return h;
+  const n = parseInt(h.slice(1), 16), f = (v) => Math.max(0, Math.min(255, Math.round(a < 0 ? v * (1 + a) : v + (255 - v) * a)));
+  return "#" + ((1 << 24) + (f(n >> 16) << 16) + (f((n >> 8) & 255) << 8) + f(n & 255)).toString(16).slice(1);
+}
+let car3Seq = 0;
+/* Üstdən görünən 3D avtomobil: gradient gövdə, şüşə, işıq, kölgə */
+const CAR_SVG = (c) => { const i = "k" + (++car3Seq), hi = shade(c, .45), lo = shade(c, -.5);
+  return `<svg viewBox="0 0 64 64"><defs><linearGradient id="${i}b" x1="0" x2="1"><stop offset="0" stop-color="${hi}"/><stop offset=".5" stop-color="${c}"/><stop offset="1" stop-color="${lo}"/></linearGradient><linearGradient id="${i}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fa6b6"/><stop offset="1" stop-color="#0b1a20"/></linearGradient><radialGradient id="${i}s"><stop offset="0" stop-color="#000" stop-opacity=".6"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient></defs><g transform="translate(32 32)"><ellipse cx="2" cy="4" rx="18" ry="29" fill="url(#${i}s)"/><rect x="-15" y="-15" width="4.5" height="10" rx="2" fill="#0b1213"/><rect x="10.5" y="-15" width="4.5" height="10" rx="2" fill="#0b1213"/><rect x="-15" y="7" width="4.5" height="10" rx="2" fill="#0b1213"/><rect x="10.5" y="7" width="4.5" height="10" rx="2" fill="#0b1213"/><rect x="-12.5" y="-23" width="25" height="46" rx="10.5" fill="url(#${i}b)"/><path d="M-9.5 -19.5Q0 -25 9.5 -19.5L8.5 -13H-8.5z" fill="#fff" opacity=".22"/><path d="M-9.5 -12.5Q0 -15.5 9.5 -12.5L8.2 -4.5H-8.2z" fill="url(#${i}g)"/><rect x="-9.5" y="-4" width="19" height="13.5" rx="4.5" fill="url(#${i}b)"/><rect x="-7.5" y="-3" width="5" height="11.5" rx="2.5" fill="#fff" opacity=".28"/><rect x="-3.6" y="0.6" width="7.2" height="3.4" rx="1.4" fill="#fff" opacity=".95"/><path d="M-8.5 10Q0 8 8.5 10L9.5 15.5Q0 18.5 -9.5 15.5z" fill="url(#${i}g)"/><rect x="-16" y="-11" width="4" height="3.2" rx="1.6" fill="${c}"/><rect x="12" y="-11" width="4" height="3.2" rx="1.6" fill="${c}"/><path d="M-11 -22.4l5.4-.6-.6 3.2-4.4.6z" fill="#fff8d6"/><path d="M11 -22.4l-5.4-.6.6 3.2 4.4.6z" fill="#fff8d6"/><rect x="-10.5" y="19.6" width="6" height="2.6" rx="1.2" fill="#ff4d6d"/><rect x="4.5" y="19.6" width="6" height="2.6" rx="1.2" fill="#ff4d6d"/></g></svg>`; };
 let nearUnsub = null;
 function loadNearby() {
   if (nearUnsub) return;
@@ -1193,8 +1288,8 @@ function loadNearby() {
         seen.add(d.id); S.nearby.push({ p, cls: v.cls || "eko" });
         let m = S.drivers.get(d.id);
         const cls = S.settings.classes.find((c) => c.id === v.cls) || S.settings.classes[0];
-        if (!m && HtmlMk && map) { m = new HtmlMk(p, `<div style="transform:rotate(${v.heading || 0}deg)">${CAR_SVG(cls.color)}</div>`, "mk-car", 4); m.setMap(map); S.drivers.set(d.id, m); }
-        else if (m) { m.setPos(p); const inner = m.el.firstChild; if (inner) inner.style.transform = `rotate(${v.heading || 0}deg)`; }
+        if (!m && HtmlMk && map) { m = new HtmlMk(p, `<div style="transform:rotate(calc(${v.heading || 0}deg - var(--mh,0deg)))">${CAR_SVG(cls.color)}</div>`, "mk-car", 4); m.setMap(map); S.drivers.set(d.id, m); }
+        else if (m) { m.setPos(p); const inner = m.el.firstChild; if (inner) inner.style.transform = `rotate(calc(${v.heading || 0}deg - var(--mh,0deg)))`; }
       });
       for (const [id, m] of S.drivers) if (!seen.has(id)) { m.setMap(null); S.drivers.delete(id); }
       S.nearCount = seen.size; if (S.view === "opts") renderOpts(); renderNear(); if (S.view === "home" && !S.pickMode) pinShow();
@@ -1259,7 +1354,8 @@ async function goOptions() {
   if (!(await calcRoute())) return; S.lockUntil = Date.now() + 5 * 60000; renderOpts(true); renderSvc();
 }
 let carSeq = 0;
-function carMini(c) { const gid = "g" + c.id + (++carSeq); return `<svg class="car" viewBox="0 0 116 68"><defs><linearGradient id="${gid}" x1="0" x2="1"><stop offset="0" stop-color="${c.color}"/><stop offset="1" stop-color="#0b2a2a"/></linearGradient></defs><path d="M10 46c0-8 4-12 12-14l14-12c4-3 8-4 13-4h22c6 0 10 2 14 6l10 10c8 1 14 5 14 14v6c0 2-2 4-4 4H14c-2 0-4-2-4-4z" fill="url(#${gid})"/><path d="M40 22h18v12H30zM62 22h12c4 0 7 2 9 5l5 7H62z" fill="#0a1a19" opacity=".75"/><circle cx="32" cy="56" r="9" fill="#0b1213" stroke="#3b4d4b" stroke-width="3"/><circle cx="86" cy="56" r="9" fill="#0b1213" stroke="#3b4d4b" stroke-width="3"/></svg>`; }
+function carMini(c) { const id = "m" + c.id + (++carSeq), hi = shade(c.color, .5), lo = shade(c.color, -.55);
+  return `<svg class="car" viewBox="0 0 116 68"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${hi}"/><stop offset=".45" stop-color="${c.color}"/><stop offset="1" stop-color="${lo}"/></linearGradient><linearGradient id="${id}w" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a9dcec"/><stop offset="1" stop-color="#15303a"/></linearGradient><radialGradient id="${id}s"><stop offset="0" stop-color="#000" stop-opacity=".6"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient><radialGradient id="${id}r" cx=".4" cy=".35"><stop offset="0" stop-color="#e9f0f2"/><stop offset="1" stop-color="#6c7b82"/></radialGradient></defs><ellipse cx="58" cy="63" rx="50" ry="5.5" fill="url(#${id}s)"/><path d="M10 46c0-8 4-12 12-14l14-12c4-3 8-4 13-4h22c6 0 10 2 14 6l10 10c8 1 14 5 14 14v6c0 2-2 4-4 4H14c-2 0-4-2-4-4z" fill="url(#${id})"/><path d="M40 22h18v12H30zM62 22h12c4 0 7 2 9 5l5 7H62z" fill="url(#${id}w)"/><path d="M38 17c3-2 6-3 10-3h20" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".5"/><path d="M14 44h88" stroke="#fff" stroke-width="1.6" opacity=".25"/><rect x="104" y="40" width="6" height="4" rx="2" fill="#fff8d6"/><rect x="8" y="40" width="5" height="4" rx="2" fill="#ff4d6d"/><circle cx="32" cy="56" r="9.5" fill="#0b1213"/><circle cx="32" cy="56" r="5.6" fill="url(#${id}r)"/><circle cx="86" cy="56" r="9.5" fill="#0b1213"/><circle cx="86" cy="56" r="5.6" fill="url(#${id}r)"/></svg>`; }
 function renderOpts(fresh) {
   if (!S.route) return;
   const r = rateNow(S.when ? new Date(S.when) : null);
@@ -1883,8 +1979,8 @@ function watchDriver(id) {
     S.drvPos = { lat: v.lat, lng: v.lng }; feedMeter(v); maybeEta();
     const cls = S.settings.classes.find((c) => c.id === (S.ride && S.ride.cls)) || S.settings.classes[0];
     if (map && HtmlMk) {
-      if (!driverMk) { driverMk = new HtmlMk(S.drvPos, `<div style="transform:rotate(${v.heading || 0}deg)">${CAR_SVG(cls.color)}</div>`, "mk-car", 10); driverMk.setMap(map); fitTo([S.drvPos, S.ride.status === "ongoing" ? S.ride.dropoff : S.ride.pickup]); }
-      else { driverMk.setPos(S.drvPos); const inner = driverMk.el.firstChild; if (inner) inner.style.transform = `rotate(${v.heading || 0}deg)`; }
+      if (!driverMk) { driverMk = new HtmlMk(S.drvPos, `<div style="transform:rotate(calc(${v.heading || 0}deg - var(--mh,0deg)))">${CAR_SVG(cls.color)}</div>`, "mk-car", 10); driverMk.setMap(map); fitTo([S.drvPos, S.ride.status === "ongoing" ? S.ride.dropoff : S.ride.pickup]); }
+      else { driverMk.setPos(S.drvPos); const inner = driverMk.el.firstChild; if (inner) inner.style.transform = `rotate(calc(${v.heading || 0}deg - var(--mh,0deg)))`; }
     }
     updEta();
   }, () => {});
@@ -2020,6 +2116,106 @@ permFlow(); loadSettings(); watchCampaigns();
 (() => { const q = new URLSearchParams(location.search); if (q.get("pay")) { setTimeout(() => toast(q.get("pay") === "ok" ? "✅ Kart uğurla əlavə olundu" : "❌ Kart əlavə olunmadı", 4500), 1500); history.replaceState(null, "", location.pathname); } })();
 if (S.rideId && !S.me) { /* giriş gələndə watchRide çağırılacaq */ }
 setTimeout(() => $("splash").classList.add("off"), 1100);
+
+/* ================= v5: 3D xəritə idarəetməsi ================= */
+function set3d(on) {
+  M3.on = on; localStorage.setItem("ytMap3d", on ? "1" : "0"); if (!map) return;
+  try { map.moveCamera({ tilt: on ? M3.tilt : 0, heading: on ? (map.getHeading() || 0) : 0 }); }
+  catch (e) { try { map.setTilt(on ? 45 : 0); if (!on) map.setHeading(0); } catch (e2) {} }
+}
+$("d3Btn").onclick = () => { const t = map ? (map.getTilt() || 0) : 0; set3d(!(t > 1)); };
+$("compBtn").onclick = () => { if (!map) return; try { map.moveCamera({ heading: 0 }); } catch (e) { try { map.setHeading(0); } catch (e2) {} } };
+$("trfBtn").onclick = () => {
+  if (!map || !google.maps.TrafficLayer) return;
+  M3.traffic = !M3.traffic;
+  if (!M3.layer) M3.layer = new google.maps.TrafficLayer();
+  M3.layer.setMap(M3.traffic ? map : null);
+  $("trfBtn").classList.toggle("on", M3.traffic); toast(M3.traffic ? "Tıxac qatı açıldı" : "Tıxac qatı bağlandı");
+};
+
+/* ================= v5: 3D ikon sistemi (emoji → 3D SVG) ================= */
+const taxiI = (g) => `<ellipse cx="16" cy="27.2" rx="12.5" ry="2.2" fill="#000" opacity=".35"/><path d="M3 22.5v-3.2c0-1.6 1-2.8 2.6-3.2L9 15.2l3-5c.5-.8 1.3-1.2 2.2-1.2h6.2c.9 0 1.7.4 2.2 1.1l3.2 5.1 1.6.3c1.6.3 2.6 1.6 2.6 3.2v3.3c0 1-.8 1.8-1.8 1.8H4.8c-1 0-1.8-.8-1.8-1.8z" fill="url(#${g})"/><path d="M12.3 15l2-3.6h2.6V15zM18.6 11.4h2l2.6 3.6h-4.6z" fill="#14323f"/><rect x="13.5" y="5" width="5" height="3.2" rx="1.2" fill="#fff"/><circle cx="9.5" cy="23.5" r="3.5" fill="#10181d"/><circle cx="9.5" cy="23.5" r="1.5" fill="#b4c1ca"/><circle cx="22.5" cy="23.5" r="3.5" fill="#10181d"/><circle cx="22.5" cy="23.5" r="1.5" fill="#b4c1ca"/><path d="M6 17.6l5-.3" stroke="#fff" opacity=".45" stroke-width="1.4" stroke-linecap="round"/>`;
+const heartI = (g) => `<path d="M16 28S3 20 3 11.5C3 7 6.3 4.5 9.7 4.5c2.6 0 4.9 1.5 6.3 3.8 1.4-2.3 3.7-3.8 6.3-3.8C25.7 4.5 29 7 29 11.5 29 20 16 28 16 28z" fill="url(#${g})"/><path d="M8 9c1-1.6 3-2 4.4-1" stroke="#fff" stroke-width="1.8" stroke-linecap="round" opacity=".5" fill="none"/>`;
+const clockI = `<circle cx="16" cy="16" r="13" fill="url(#gS)"/><circle cx="16" cy="16" r="10.5" fill="#fff"/><path d="M16 9v7.5l5 3" fill="none" stroke="#1d63d6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 11A12 12 0 0 1 14 4" stroke="#fff" stroke-width="2" opacity=".7" fill="none" stroke-linecap="round"/>`;
+const ICON = {
+  pin: `<ellipse cx="16" cy="28.3" rx="7" ry="2" fill="#000" opacity=".35"/><path d="M16 2C9.9 2 5.5 6.4 5.5 12.2c0 7 10.5 15.6 10.5 15.6s10.5-8.6 10.5-15.6C26.5 6.4 22.1 2 16 2z" fill="url(#gR)"/><circle cx="16" cy="12" r="4.2" fill="#fff"/><path d="M9 8c1.5-3 5-4.5 8-4" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".5" fill="none"/>`,
+  gift: `<rect x="5" y="14" width="22" height="14" rx="3" fill="url(#gP)"/><rect x="3.5" y="9.5" width="25" height="6.5" rx="2.5" fill="url(#gY)"/><rect x="14" y="9.5" width="4" height="18.5" fill="#fff" opacity=".92"/><path d="M16 9.5C13 3 8 5 10 8.5c1 1.5 4 1 6 1zM16 9.5c3-6.5 8-4.5 6-1-1 1.5-4 1-6 1z" fill="url(#gY)" stroke="#fff" stroke-width=".8"/><rect x="6.5" y="15.5" width="7" height="3" rx="1.5" fill="#fff" opacity=".3"/>`,
+  home: `<rect x="6.5" y="14" width="19" height="14.5" rx="2" fill="url(#gS)"/><path d="M1.8 15.5 16 3l14.2 12.5-2.2 2.2L16 7.2 4 17.7z" fill="url(#gR)"/><rect x="13" y="19" width="6" height="9.5" rx="1.5" fill="url(#gB)"/><rect x="8" y="17" width="3.5" height="3.5" rx=".8" fill="#9fd4f0"/>`,
+  work: `<path d="M11 8V6.5A2.5 2.5 0 0 1 13.5 4h5A2.5 2.5 0 0 1 21 6.5V8" fill="none" stroke="#7a4a1d" stroke-width="2.2"/><rect x="3" y="8" width="26" height="19" rx="4" fill="url(#gO)"/><rect x="3" y="15" width="26" height="2.4" fill="#000" opacity=".18"/><rect x="13.5" y="14" width="5" height="6" rx="1.4" fill="url(#gY)"/><rect x="5" y="9.5" width="22" height="3" rx="1.5" fill="#fff" opacity=".32"/>`,
+  lock: `<path d="M9.5 14V10a6.5 6.5 0 0 1 13 0v4" fill="none" stroke="#b9c4cf" stroke-width="3.2" stroke-linecap="round"/><rect x="5" y="13" width="22" height="16" rx="4" fill="url(#gY)"/><circle cx="16" cy="20" r="2.6" fill="#7a4a00"/><rect x="15" y="20" width="2" height="5" rx="1" fill="#7a4a00"/><rect x="7" y="14.5" width="18" height="3" rx="1.5" fill="#fff" opacity=".38"/>`,
+  key: `<circle cx="10" cy="12" r="7" fill="url(#gY)"/><circle cx="10" cy="12" r="2.8" fill="#7a4a00"/><path d="M15.5 16.5 27 28" stroke="#F2B400" stroke-width="4.4" stroke-linecap="round"/><path d="M21 22l3-3M24.5 25.5l3-3" stroke="#b97a00" stroke-width="2.4" stroke-linecap="round"/><path d="M5.5 8.5A6 6 0 0 1 10 6" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".6" fill="none"/>`,
+  card: `<rect x="2" y="6" width="28" height="20" rx="4" fill="url(#gB)"/><rect x="2" y="11" width="28" height="4.5" fill="#0b2a5c" opacity=".85"/><rect x="5" y="19" width="9" height="3" rx="1.5" fill="#fff" opacity=".9"/><rect x="4" y="7.5" width="24" height="2.4" rx="1.2" fill="#fff" opacity=".32"/>`,
+  warn: `<path d="M16 3.5c1 0 1.9.5 2.4 1.4L29.5 24c1 1.7-.2 3.8-2.2 3.8H4.7c-2 0-3.2-2.1-2.2-3.8L13.6 4.9c.5-.9 1.4-1.4 2.4-1.4z" fill="url(#gY)"/><rect x="14.6" y="11" width="2.8" height="9" rx="1.4" fill="#5a3a00"/><circle cx="16" cy="23.3" r="1.7" fill="#5a3a00"/><path d="M8 20 14.5 8" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".5"/>`,
+  check: `<rect x="2.5" y="2.5" width="27" height="27" rx="8" fill="url(#gG)"/><path d="M9 16.5l4.8 4.8L23.5 11" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><rect x="4.5" y="4" width="23" height="6" rx="3" fill="#fff" opacity=".26"/>`,
+  tick: `<path d="M5.5 17l7 7L26.5 8" fill="none" stroke="#12c06f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.5 17l7 7L26.5 8" fill="none" stroke="#8CF5B4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity=".7" transform="translate(-.6 -.8)"/>`,
+  cash: `<rect x="2" y="7" width="28" height="18" rx="3.5" fill="url(#gG)"/><circle cx="16" cy="16" r="5.2" fill="#fff" opacity=".92"/><text x="16" y="19.6" text-anchor="middle" font-size="9" font-weight="800" fill="#0f7a47" font-family="Sora,Manrope,sans-serif">₼</text><circle cx="6.5" cy="16" r="1.5" fill="#fff" opacity=".8"/><circle cx="25.5" cy="16" r="1.5" fill="#fff" opacity=".8"/><rect x="4" y="8.5" width="24" height="3" rx="1.5" fill="#fff" opacity=".28"/>`,
+  user: `<circle cx="16" cy="10.5" r="6.5" fill="url(#gB)"/><path d="M3.5 29c.8-7 6-11 12.5-11s11.7 4 12.5 11z" fill="url(#gB)"/><ellipse cx="13.7" cy="8.4" rx="2.6" ry="1.8" fill="#fff" opacity=".45"/>`,
+  chat: `<path d="M5 4h22a3.5 3.5 0 0 1 3.5 3.5v13A3.5 3.5 0 0 1 27 24h-9l-7 5.5V24H5a3.5 3.5 0 0 1-3.5-3.5v-13A3.5 3.5 0 0 1 5 4z" fill="url(#gB)"/><circle cx="9.5" cy="14" r="2" fill="#fff"/><circle cx="16" cy="14" r="2" fill="#fff"/><circle cx="22.5" cy="14" r="2" fill="#fff"/><rect x="4" y="5.5" width="24" height="4" rx="2" fill="#fff" opacity=".26"/>`,
+  party: `<path d="M3 29 11 8l13 13z" fill="url(#gY)"/><path d="M7.5 19.5l8 8M10 13l9.5 9.5" stroke="#E05A9B" stroke-width="2.2" opacity=".9"/><circle cx="21" cy="7" r="2" fill="url(#gP)"/><circle cx="27" cy="13" r="1.8" fill="url(#gB)"/><rect x="22" y="16" width="5" height="2.4" rx="1.2" fill="url(#gG)" transform="rotate(30 24 17)"/><rect x="13" y="3" width="4.5" height="2.4" rx="1.2" fill="url(#gR)" transform="rotate(-30 15 4)"/>`,
+  taxi: taxiI("gY"), car: taxiI("gB"), van: taxiI("gV"),
+  truck: `<ellipse cx="16" cy="27.3" rx="14" ry="2" fill="#000" opacity=".35"/><rect x="2" y="8" width="17" height="15" rx="2.5" fill="url(#gS)"/><path d="M19 12h6l5 5.5V23H19z" fill="url(#gB)"/><circle cx="9" cy="24" r="3.5" fill="#10181d"/><circle cx="9" cy="24" r="1.4" fill="#b4c1ca"/><circle cx="24" cy="24" r="3.5" fill="#10181d"/><circle cx="24" cy="24" r="1.4" fill="#b4c1ca"/><rect x="4" y="9.5" width="13" height="3" rx="1.5" fill="#fff" opacity=".5"/>`,
+  refresh: `<path d="M26 12A10.5 10.5 0 0 0 7.5 9.5M6 20a10.5 10.5 0 0 0 18.5 2.5" fill="none" stroke="#3d8bff" stroke-width="3.6" stroke-linecap="round"/><path d="M27.5 4v9h-9zM4.5 28v-9h9z" fill="#2f6fe0"/>`,
+  phone: `<path d="M7 3.5l4-1 3.6 7-2.7 2.6c1.4 3 3.8 5.5 7 7.1l2.6-2.7 7 3.4-1 4.2c-.4 1.6-1.9 2.6-3.5 2.4C11.7 25.4 5.5 18 4.6 7c-.1-1.6.9-3 2.4-3.5z" fill="url(#gG)"/><path d="M8 5.2l2.5-.6" stroke="#fff" opacity=".6" stroke-width="1.6" stroke-linecap="round"/>`,
+  star: `<path d="M16 2.5l3.9 8.4 9.1 1.1-6.7 6.3 1.8 9.1L16 22.8l-8.1 4.6 1.8-9.1L3 11.9l9.1-1.1z" fill="url(#gY)" stroke="#E09A00" stroke-width="1" stroke-linejoin="round"/><path d="M16 5.5l2.3 5.6" stroke="#fff" opacity=".65" stroke-width="1.6" stroke-linecap="round"/>`,
+  paw: `<ellipse cx="16" cy="21" rx="7.5" ry="6" fill="url(#gO)"/><ellipse cx="6.5" cy="13" rx="3" ry="4" fill="url(#gO)" transform="rotate(-20 6.5 13)"/><ellipse cx="12" cy="7.5" rx="3" ry="4.2" fill="url(#gO)"/><ellipse cx="20" cy="7.5" rx="3" ry="4.2" fill="url(#gO)"/><ellipse cx="25.5" cy="13" rx="3" ry="4" fill="url(#gO)" transform="rotate(20 25.5 13)"/>`,
+  rain: `<path d="M9 19a6 6 0 0 1-.6-12 8 8 0 0 1 15 1.5A5.2 5.2 0 0 1 23.5 19z" fill="url(#gS)"/><path d="M10 22l-2 5M16 22l-2 5M22 22l-2 5" stroke="#3fa2ff" stroke-width="2.6" stroke-linecap="round"/>`,
+  bolt: `<path d="M18.5 2 6 18h8l-2 12L26 12h-8.5z" fill="url(#gY)" stroke="#E09A00" stroke-width="1" stroke-linejoin="round"/><path d="M17 5l-7 10" stroke="#fff" opacity=".6" stroke-width="1.6" stroke-linecap="round"/>`,
+  clock: clockI,
+  ruler: `<g transform="rotate(-20 16 16)"><rect x="1.5" y="9.5" width="29" height="13" rx="3" fill="url(#gY)"/><path d="M7 9.5v5M11.5 9.5v3M16 9.5v5M20.5 9.5v3M25 9.5v5" stroke="#7a4a00" stroke-width="1.6" stroke-linecap="round"/><rect x="3" y="11" width="26" height="2" rx="1" fill="#fff" opacity=".3"/></g>`,
+  cross: `<rect x="2.5" y="2.5" width="27" height="27" rx="8" fill="url(#gR)"/><path d="M10.5 10.5l11 11M21.5 10.5l-11 11" stroke="#fff" stroke-width="3.6" stroke-linecap="round"/><rect x="4.5" y="4" width="23" height="6" rx="3" fill="#fff" opacity=".26"/>`,
+  tag: `<path d="M3 5.5A2.5 2.5 0 0 1 5.5 3h9.2c.7 0 1.3.3 1.8.7l12 12c1 1 1 2.6 0 3.6l-8.9 8.9c-1 1-2.6 1-3.6 0l-12-12c-.5-.5-.7-1.1-.7-1.8z" fill="url(#gP)"/><circle cx="10" cy="10" r="2.6" fill="#fff"/><path d="M6 6.5h6" stroke="#fff" opacity=".4" stroke-width="1.6" stroke-linecap="round"/>`,
+  receipt: `<path d="M6 3h20v26l-3.3-2.4L19.3 29l-3.3-2.4L12.7 29l-3.4-2.4L6 29z" fill="url(#gS)"/><path d="M10 9h12M10 14h12M10 19h7" stroke="#5b6b7a" stroke-width="2" stroke-linecap="round"/>`,
+  shield: `<path d="M16 2.5l11 4v8.5c0 7-4.6 11.6-11 14.5C9.6 26.6 5 22 5 15V6.5z" fill="url(#gB)"/><path d="M16 2.5v26.5C9.6 26.6 5 22 5 15V6.5z" fill="#fff" opacity=".18"/><path d="M10.5 15.5l4 4 7-8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`,
+  theme: `<circle cx="16" cy="16" r="13" fill="url(#gV)"/><path d="M16 3a13 13 0 0 0 0 26z" fill="#1c1240"/><circle cx="21.5" cy="11" r="2.4" fill="#FFE680"/><circle cx="9" cy="20" r="1.2" fill="#fff"/><circle cx="12" cy="10" r=".9" fill="#fff"/>`,
+  install: `<rect x="8" y="2.5" width="16" height="27" rx="4" fill="url(#gD)"/><rect x="10" y="6" width="12" height="18" rx="1.5" fill="url(#gB)"/><path d="M16 9v8M12.8 14l3.2 3.2 3.2-3.2" stroke="#fff" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`,
+  trash: `<rect x="5" y="8" width="22" height="3.5" rx="1.7" fill="url(#gS)"/><path d="M12 8V5.5c0-.8.7-1.5 1.5-1.5h5c.8 0 1.5.7 1.5 1.5V8" fill="none" stroke="#8c99a8" stroke-width="2.2"/><path d="M7.5 12.5h17l-1.4 14a3 3 0 0 1-3 2.5h-8.2a3 3 0 0 1-3-2.5z" fill="url(#gR)"/><path d="M13 16v8M19 16v8" stroke="#fff" opacity=".7" stroke-width="2" stroke-linecap="round"/>`,
+  door: `<rect x="6" y="2.5" width="17" height="27" rx="2.5" fill="url(#gO)"/><rect x="8.5" y="5" width="12" height="22" rx="1.5" fill="#fff" opacity=".18"/><circle cx="19" cy="16.5" r="1.6" fill="#FFE680"/><path d="M24 16h6m-2.5-2.5L30 16l-2.5 2.5" stroke="#FF5C7A" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`,
+  heartD: heartI("gD"), heartG: heartI("gG"),
+  map: `<path d="M2 7l9-3.5 10 3.5 9-3.5v21L21 28.5 11 25 2 28.5z" fill="url(#gG)"/><path d="M11 3.5V25M21 7v21.5" stroke="#0d6e42" opacity=".5" stroke-width="1.5"/><circle cx="16" cy="13" r="3" fill="url(#gR)"/>`,
+  snow: `<path d="M16 3v26M4.7 9.5l22.6 13M27.3 9.5 4.7 22.5" stroke="#7fd3ff" stroke-width="2.8" stroke-linecap="round"/><circle cx="16" cy="16" r="3.2" fill="#fff"/>`,
+  note: `<path d="M12 22V6l14-3v16" fill="none" stroke="#E0509A" stroke-width="3" stroke-linejoin="round"/><ellipse cx="9" cy="23" rx="4.5" ry="3.6" fill="url(#gP)"/><ellipse cx="23" cy="20" rx="4.5" ry="3.6" fill="url(#gP)"/>`,
+  luggage: `<path d="M12 8V6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" fill="none" stroke="#7a4a1d" stroke-width="2.2"/><rect x="4" y="8" width="24" height="19" rx="4" fill="url(#gV)"/><rect x="9" y="8" width="2.5" height="19" fill="#000" opacity=".15"/><rect x="20.5" y="8" width="2.5" height="19" fill="#000" opacity=".15"/><rect x="6" y="9.5" width="20" height="3" rx="1.5" fill="#fff" opacity=".32"/>`,
+  target: `<circle cx="16" cy="16" r="13" fill="url(#gR)"/><circle cx="16" cy="16" r="9" fill="#fff"/><circle cx="16" cy="16" r="5.4" fill="url(#gR)"/><circle cx="16" cy="16" r="2" fill="#fff"/>`,
+  dot: `<circle cx="16" cy="16" r="9" fill="url(#gS)"/><ellipse cx="13" cy="12.5" rx="3.4" ry="2.2" fill="#fff" opacity=".7"/>`,
+  plus: `<rect x="2.5" y="2.5" width="27" height="27" rx="8" fill="url(#gG)"/><path d="M16 9v14M9 16h14" stroke="#fff" stroke-width="3.6" stroke-linecap="round"/><rect x="4.5" y="4" width="23" height="6" rx="3" fill="#fff" opacity=".26"/>`,
+  road: `<path d="M11 3h10l8 26H3z" fill="url(#gD)"/><path d="M16 5v5M16 14v5M16 23v4" stroke="#FFE680" stroke-width="2.4" stroke-linecap="round"/>`,
+  bell: `<path d="M16 3a2 2 0 0 1 2 2v.8c3.5 1 6 4.2 6 8v5l3 3.5v1.2H5v-1.2L8 18.8v-5c0-3.8 2.5-7 6-8V5a2 2 0 0 1 2-2z" fill="url(#gY)"/><path d="M12.5 26.5a3.5 3.5 0 0 0 7 0z" fill="#E09A00"/><path d="M10 12c.8-2 2.4-3.2 4.2-3.6" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".6" fill="none"/>`,
+  bag: `<path d="M12 5.5l2.5 3h3L20 5.5c-1.5-1-6.5-1-8 0z" fill="#b97a00"/><path d="M12.5 8.5C7 12 4 17 4 21.5 4 26 8 29 16 29s12-3 12-7.5c0-4.5-3-9.5-8.5-13z" fill="url(#gY)"/><text x="16" y="25" text-anchor="middle" font-size="12" font-weight="800" fill="#7a4a00" font-family="Sora,Manrope,sans-serif">₼</text>`,
+  cal: `<rect x="3" y="5" width="26" height="24" rx="4.5" fill="#fff"/><path d="M3 9.5A4.5 4.5 0 0 1 7.5 5h17A4.5 4.5 0 0 1 29 9.5V13H3z" fill="url(#gR)"/><rect x="9" y="2.5" width="3" height="6" rx="1.5" fill="#8c99a8"/><rect x="20" y="2.5" width="3" height="6" rx="1.5" fill="#8c99a8"/><rect x="7.5" y="17" width="5" height="4" rx="1" fill="url(#gB)"/><rect x="13.5" y="17" width="5" height="4" rx="1" fill="url(#gB)"/><rect x="19.5" y="17" width="5" height="4" rx="1" fill="url(#gB)"/><rect x="7.5" y="22.5" width="5" height="3.5" rx="1" fill="url(#gB)"/>`,
+  up: `<path d="M16 3 4 16h7.5v13h9V16H28z" fill="url(#gB)"/><path d="M16 5.5 7.5 15" stroke="#fff" opacity=".5" stroke-width="1.6" stroke-linecap="round"/>`,
+  sos: `<circle cx="16" cy="16" r="13.5" fill="url(#gR)"/><circle cx="16" cy="16" r="10.8" fill="none" stroke="#fff" stroke-width="1.4" opacity=".5"/><text x="16" y="19.6" text-anchor="middle" font-size="9.5" font-weight="800" fill="#fff" font-family="Sora,Manrope,sans-serif">SOS</text><path d="M7 9c2.2-3.2 5.6-4.6 9-4.4" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".5" fill="none"/>`,
+  light: `<rect x="9" y="2.5" width="14" height="27" rx="5" fill="url(#gD)"/><circle cx="16" cy="9" r="3.3" fill="#FF4D6D"/><circle cx="16" cy="16" r="3.3" fill="#FFC20E"/><circle cx="16" cy="23" r="3.3" fill="#2fd27a"/>`
+};
+const EMO = {
+  "📍": "pin", "🎁": "gift", "🏠": "home", "💼": "work", "🔒": "lock", "🔑": "key", "💳": "card", "⚠": "warn", "✅": "check", "✓": "tick",
+  "💵": "cash", "👤": "user", "💬": "chat", "🎉": "party", "🚕": "taxi", "🚘": "car", "🚗": "car", "🚐": "van", "🚚": "truck", "🔄": "refresh",
+  "📞": "phone", "⭐": "star", "🐾": "paw", "🌧": "rain", "⚡": "bolt", "🕘": "clock", "🕒": "clock", "⏱": "clock", "⏳": "clock",
+  "📏": "ruler", "❌": "cross", "🏷": "tag", "🧾": "receipt", "🛡": "shield", "🌗": "theme", "📲": "install", "🗑": "trash", "🚪": "door",
+  "🖤": "heartD", "💚": "heartG", "🗺": "map", "❄": "snow", "🎵": "note", "🧳": "luggage", "🎯": "target", "⚪": "dot", "➕": "plus",
+  "🏧": "cash", "🛣": "road", "🔔": "bell", "💰": "bag", "🗓": "cal", "⬆": "up", "🚦": "light", "🆘": "sos"
+};
+const EMO_RE = new RegExp("(" + Object.keys(EMO).map((k) => k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")[\\uFE0F\\uFE0E]?", "g");
+const I3_SKIP = /^(SCRIPT|STYLE|TEXTAREA|OPTION|TITLE|SVG|TEXT)$/i;
+function i3el(name) { const e = document.createElement("ico"); e.className = "i3"; e.setAttribute("aria-hidden", "true"); e.innerHTML = `<svg viewBox="0 0 32 32" focusable="false">${ICON[name]}</svg>`; return e; }
+function i3text(t) {
+  const p = t.parentNode; if (!p || I3_SKIP.test(p.nodeName) || (p.closest && p.closest(".i3"))) return;
+  const v = t.nodeValue; EMO_RE.lastIndex = 0; if (!EMO_RE.test(v)) return; EMO_RE.lastIndex = 0;
+  const fr = document.createDocumentFragment(); let last = 0, m;
+  while ((m = EMO_RE.exec(v))) { if (m.index > last) fr.append(v.slice(last, m.index)); fr.append(i3el(EMO[m[1]])); last = m.index + m[0].length; }
+  if (last < v.length) fr.append(v.slice(last));
+  p.replaceChild(fr, t);
+}
+function i3walk(n) {
+  if (n.nodeType === 3) return i3text(n);
+  if (n.nodeType !== 1 || I3_SKIP.test(n.nodeName) || (n.classList && n.classList.contains("i3"))) return;
+  const tw = document.createTreeWalker(n, NodeFilter.SHOW_TEXT), a = []; while (tw.nextNode()) a.push(tw.currentNode); a.forEach(i3text);
+}
+const i3q = new Set(); let i3s = false;
+new MutationObserver((ms) => {
+  for (const m of ms) { if (m.type === "characterData") i3q.add(m.target); else m.addedNodes.forEach((n) => i3q.add(n)); }
+  if (!i3s) { i3s = true; requestAnimationFrame(() => { i3s = false; const l = [...i3q]; i3q.clear(); l.forEach((n) => { if (n.isConnected) i3walk(n); }); }); }
+}).observe(document.body, { childList: true, subtree: true, characterData: true });
+i3walk(document.body);
 setTimeout(() => $("splash").remove(), 1800);
 if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
 </script>
