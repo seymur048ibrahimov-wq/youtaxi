@@ -455,6 +455,31 @@ textarea.inp{height:auto;padding:12px 16px;min-height:80px}
 #compBtn svg{transition:transform .15s linear;fill:none;stroke:none}
 #d3Btn{letter-spacing:.02em}
 #map{perspective:1200px}
+
+/* ===== v7: sakit, real premium görünüş (oyuncaq effektləri söndürüldü) ===== */
+.i3 svg{filter:none}
+.i3 svg>g:first-child{display:none}
+.cbtn{background:rgba(14,30,30,.88);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid var(--line2);box-shadow:0 8px 20px -10px rgba(0,0,0,.8)}
+.cbtn:active{transform:scale(.95);box-shadow:0 4px 10px -8px #000}
+.cbtn svg{filter:none}
+.cta{margin-bottom:0;box-shadow:0 12px 26px -12px rgba(255,194,14,.55);transition:transform .1s}
+.cta:active{transform:scale(.985);box-shadow:0 6px 14px -10px rgba(255,194,14,.55)}
+.cta:disabled{box-shadow:none}
+.ghost,.ghost.danger{box-shadow:none}
+.ghost:active{transform:scale(.985)}
+.svc button,.act,.opt,.pf,.chip,.qp,.cl,.from,.where,.near,.banner,.trip,.status,.prm,.hc,.apr{box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+.svc button:active,.act:active,.opt:active,.pf:active,.chip:active,.qp:active,.cl:active{transform:scale(.985);box-shadow:none}
+.svc button.on,.cl.on{box-shadow:0 0 0 1px rgba(255,194,14,.55),0 10px 24px -14px rgba(255,194,14,.5)}
+.sheet{box-shadow:0 -20px 50px -22px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.07)}
+.sb>section:not(.hidden){animation:none}
+.mi .e,.qp .ic,.prm .pe,.ri .ic,.where .ic{background:rgba(255,255,255,.06);border:1px solid var(--line);box-shadow:none}
+.where .ic{background:rgba(255,255,255,.08)}
+.mi:hover .e .i3,.mi:active .e .i3,.act:active .e .i3{transform:none}
+.cl .car,.svc button .car{filter:drop-shadow(0 6px 5px rgba(0,0,0,.5))}
+.cl.on .car,.svc button.on .car{animation:none}
+.bpin{box-shadow:0 10px 20px -8px rgba(255,194,14,.6)}
+.rlbl{box-shadow:0 8px 18px -8px rgba(0,0,0,.8)}
+.mapnote{top:calc(18px + var(--safe-t))}
 </style>
 </head>
 <body>
@@ -468,7 +493,7 @@ textarea.inp{height:auto;padding:12px 16px;min-height:80px}
 <linearGradient id="gV" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#D2B0FF"/><stop offset="1" stop-color="#6C3BD1"/></linearGradient>
 <linearGradient id="gS" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#8C99A8"/></linearGradient>
 <linearGradient id="gD" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#55666F"/><stop offset="1" stop-color="#121A20"/></linearGradient>
-<linearGradient id="gM" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="24"><stop offset="0" stop-color="#FFF3C4"/><stop offset=".45" stop-color="#F7C531"/><stop offset="1" stop-color="#B07A08"/></linearGradient>
+<linearGradient id="gM" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="24"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".5" stop-color="#E4E1D8"/><stop offset="1" stop-color="#A9A598"/></linearGradient>
 <linearGradient id="gMr" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="24"><stop offset="0" stop-color="#FFC0C0"/><stop offset=".5" stop-color="#F0455A"/><stop offset="1" stop-color="#8E1F3E"/></linearGradient>
 <linearGradient id="gMg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="24"><stop offset="0" stop-color="#C4FFDD"/><stop offset=".5" stop-color="#2FD27A"/><stop offset="1" stop-color="#0E7A47"/></linearGradient>
 </defs></svg>
@@ -659,12 +684,12 @@ const DEF = {
   routePref: "shortest", // yol seçimi: shortest (ən qısa — Bolt/Yango ilə uyğun) | balanced | fastest
   maxSlowdown: 0.12,   // balanced: ən qısa yol ən sürətlidən ən çox 12% yavaş ola bilər
   classes: [
-    { id: "eko", name: "Ekonom", rate: 2, seats: 4, desc: "Sərfəli və rahat", e: "🚕", color: "#FFC20E" },
-    { id: "komfort", name: "Komfort", rate: 2.5, seats: 4, desc: "Yeni avtomobil, geniş salon", e: "🚘", color: "#F59E0B" },
-    { id: "biznes", name: "Biznes", rate: 2.2, seats: 4, desc: "Premium avtomobil, peşəkar sürücü", e: "🖤", color: "#F3C969", tag: "Premium" },
-    { id: "xl", name: "Minivan", rate: 2.2, seats: 6, desc: "6 nəfərə qədər, böyük baqaj", e: "🚐", color: "#FF5FA2" },
-    { id: "yuk", name: "Yük daşıma", rate: 2, seats: 2, desc: "Yük və əşya daşınması", e: "🚚", color: "#E8A33D" },
-    { id: "pet", name: "Ev heyvanı", rate: 3, seats: 3, desc: "Heyvanla rahat səfər", e: "🐾", color: "#9B7BFF" }
+    { id: "eko", name: "Ekonom", rate: 2, seats: 4, desc: "Sərfəli və rahat", e: "🚕", color: "#F2B705" },
+    { id: "komfort", name: "Komfort", rate: 2.5, seats: 4, desc: "Yeni avtomobil, geniş salon", e: "🚘", color: "#5C6975" },
+    { id: "biznes", name: "Biznes", rate: 2.2, seats: 4, desc: "Premium avtomobil, peşəkar sürücü", e: "🖤", color: "#2A2F36", tag: "Premium" },
+    { id: "xl", name: "Minivan", rate: 2.2, seats: 6, desc: "6 nəfərə qədər, böyük baqaj", e: "🚐", color: "#B9C1C9" },
+    { id: "yuk", name: "Yük daşıma", rate: 2, seats: 2, desc: "Yük və əşya daşınması", e: "🚚", color: "#E4E7EA" },
+    { id: "pet", name: "Ev heyvanı", rate: 3, seats: 3, desc: "Heyvanla rahat səfər", e: "🐾", color: "#2F4C70" }
   ],
   whatsapp: "994702484852"
 };
@@ -1373,8 +1398,26 @@ async function goOptions() {
   if (!(await calcRoute())) return; S.lockUntil = Date.now() + 5 * 60000; renderOpts(true); renderSvc();
 }
 let carSeq = 0;
-function carMini(c) { const id = "m" + c.id + (++carSeq), hi = shade(c.color, .5), lo = shade(c.color, -.55);
-  return `<svg class="car" viewBox="0 0 116 68"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${hi}"/><stop offset=".45" stop-color="${c.color}"/><stop offset="1" stop-color="${lo}"/></linearGradient><linearGradient id="${id}w" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a9dcec"/><stop offset="1" stop-color="#15303a"/></linearGradient><radialGradient id="${id}s"><stop offset="0" stop-color="#000" stop-opacity=".6"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient><radialGradient id="${id}r" cx=".4" cy=".35"><stop offset="0" stop-color="#e9f0f2"/><stop offset="1" stop-color="#6c7b82"/></radialGradient></defs><ellipse cx="58" cy="63" rx="50" ry="5.5" fill="url(#${id}s)"/><path d="M10 46c0-8 4-12 12-14l14-12c4-3 8-4 13-4h22c6 0 10 2 14 6l10 10c8 1 14 5 14 14v6c0 2-2 4-4 4H14c-2 0-4-2-4-4z" fill="url(#${id})"/><path d="M40 22h18v12H30zM62 22h12c4 0 7 2 9 5l5 7H62z" fill="url(#${id}w)"/><path d="M38 17c3-2 6-3 10-3h20" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".5"/><path d="M14 44h88" stroke="#fff" stroke-width="1.6" opacity=".25"/><rect x="104" y="40" width="6" height="4" rx="2" fill="#fff8d6"/><rect x="8" y="40" width="5" height="4" rx="2" fill="#ff4d6d"/><circle cx="32" cy="56" r="9.5" fill="#0b1213"/><circle cx="32" cy="56" r="5.6" fill="url(#${id}r)"/><circle cx="86" cy="56" r="9.5" fill="#0b1213"/><circle cx="86" cy="56" r="5.6" fill="url(#${id}r)"/></svg>`; }
+function carMini(c) { const id = "m" + c.id + (++carSeq), hi = shade(c.color, .55), mid = shade(c.color, .12), lo = shade(c.color, -.6);
+  return `<svg class="car" viewBox="0 0 120 56"><defs>
+<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${hi}"/><stop offset=".28" stop-color="${mid}"/><stop offset=".62" stop-color="${c.color}"/><stop offset="1" stop-color="${lo}"/></linearGradient>
+<linearGradient id="${id}w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5d7684"/><stop offset=".5" stop-color="#1c2a32"/><stop offset="1" stop-color="#0a1217"/></linearGradient>
+<linearGradient id="${id}h" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<radialGradient id="${id}s"><stop offset="0" stop-color="#000" stop-opacity=".7"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+<radialGradient id="${id}r" cx=".45" cy=".4"><stop offset="0" stop-color="#e8edf0"/><stop offset=".6" stop-color="#8b979f"/><stop offset="1" stop-color="#3b454c"/></radialGradient></defs>
+<ellipse cx="60" cy="49" rx="52" ry="4.2" fill="url(#${id}s)"/>
+<path d="M6 37c0-4 2-7 6-8l16-4 14-11c3-2.500 6-3.500 10-3.500h18c5 0 9 1.800 12 4.500l12 10 12 3c4 1 7 4 7 8v5c0 1.600-1.300 3-3 3H9c-1.700 0-3-1.400-3-3z" fill="url(#${id})"/>
+<path d="M36 25l11-9c2-1.600 4-2.200 6.500-2.200H66c3 0 5.500 1.100 7.600 3l9 8z" fill="url(#${id}w)"/>
+<path d="M63 14.800V25M45 25l6-8" stroke="${lo}" stroke-width="1.600" opacity=".8"/>
+<path d="M40 22.500l9-7.200c1.400-1.100 3-1.600 4.800-1.600" fill="none" stroke="#fff" stroke-width="1.300" stroke-linecap="round" opacity=".35"/>
+<path d="M10 33h102" stroke="#fff" stroke-width=".9" opacity=".28"/>
+<path d="M12 30.500c20-2 60-2 98 0" fill="none" stroke="url(#${id}h)" stroke-width="1.400" opacity=".7"/>
+<rect x="55" y="28" width="6.500" height="1.800" rx=".9" fill="${lo}" opacity=".7"/>
+<path d="M112 36.500h4l.8 3h-4.800z" fill="#fff6cf"/><path d="M4 36.500h4l-.4 3H3.600z" fill="#ff4d4d"/>
+<path d="M6 44h108v1.200H6z" fill="#000" opacity=".25"/>
+<g><circle cx="29" cy="44" r="9" fill="#0a0e11"/><circle cx="29" cy="44" r="6" fill="url(#${id}r)"/><circle cx="29" cy="44" r="1.800" fill="#2a3238"/><path d="M29 38v12M23 44h12M24.800 39.800l8.400 8.400M33.200 39.800l-8.400 8.400" stroke="#2a3238" stroke-width=".9" opacity=".7"/></g>
+<g><circle cx="92" cy="44" r="9" fill="#0a0e11"/><circle cx="92" cy="44" r="6" fill="url(#${id}r)"/><circle cx="92" cy="44" r="1.800" fill="#2a3238"/><path d="M92 38v12M86 44h12M87.800 39.800l8.400 8.400M96.200 39.800l-8.400 8.400" stroke="#2a3238" stroke-width=".9" opacity=".7"/></g>
+</svg>`; }
 function renderOpts(fresh) {
   if (!S.route) return;
   const r = rateNow(S.when ? new Date(S.when) : null);
