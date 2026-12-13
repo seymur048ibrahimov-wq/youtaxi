@@ -1112,7 +1112,7 @@ function startGeo() {
     S.pos = { lat: p.coords.latitude, lng: p.coords.longitude }; S.posAcc = p.coords.accuracy || 0;
     placeMe();
     /* İlk mövqe kobud ola bilər — daha dəqiq GPS gələndə götürülmə nöqtəsini yeniləyirik */
-    if (!firstFix && !S.pickUser && S.pick && S.pick.auto && S.view === "home" && S.posAcc + 20 < (S.pick.acc || 1e9) && hav(S.pick, S.pos) * 1000 > 25) {
+    if (!firstFix && !S.pickUser && S.pick && S.pick.auto && S.view === "home" && hav(S.pick, S.pos) * 1000 > 6) {
       S.pick = { ...S.pos, addr: S.pick.addr, auto: true, acc: S.posAcc };
       reverse(S.pos).then((a) => { if (a && S.pick && S.pick.auto) { S.pick.addr = a; renderHome(); } });
       if (map) { S.pinLock = null; panTo(S.pos); }
@@ -1394,6 +1394,8 @@ function renderNear() {
 async function goOptions() {
   if (!S.pick) { toast("Əvvəlcə götürülmə nöqtəsini seçin"); openSearch("pick"); return; }
   if (!S.drop) { openSearch("drop"); return; }
+  /* Götürülmə nöqtəsi GPS-dirsə, qiyməti məhz indiki dəqiq yerinizdən hesabla */
+  if (S.pick.auto && !S.pickUser && S.pos) S.pick = { ...S.pos, addr: S.pick.addr, auto: true, acc: S.posAcc };
   closeSearch(); show("opts"); S.route = null; $("tripSum").innerHTML = `<span class="calc"><i></i>Ünvan dəqiqləşir, qiymət hesablanır…</span>`;
   $("clsList").innerHTML = S.settings.classes.map((c) => `<div class="cl sk">${carMini(c)}<span class="t"><b>${esc(c.name)}</b><small>${esc(c.desc)}</small></span><span class="p"><i class="shim"></i></span></div>`).join("");
   $("orderBtn").disabled = true; $("orderPrice").textContent = "";
