@@ -683,6 +683,7 @@ const DEF = {
   rainMode: "auto",    // auto = hava proqnozuna görə; on / off = əl ilə
   routePref: "shortest", // yol seçimi: shortest (ən qısa — Bolt/Yango ilə uyğun) | balanced | fastest
   maxSlowdown: 0.12,   // balanced: ən qısa yol ən sürətlidən ən çox 12% yavaş ola bilər
+  cmp: { on: false, undercut: 1, floor: 3, refs: [] },   // rəqiblərdən (Yango/Bolt/Uber) ucuz qiymət rejimi — admin paneldən idarə olunur
   classes: [
     { id: "eko", name: "Ekonom", rate: 2, seats: 4, desc: "Sərfəli və rahat", e: "🚕", color: "#F2B705" },
     { id: "komfort", name: "Komfort", rate: 2.5, seats: 4, desc: "Yeni avtomobil, geniş salon", e: "🚘", color: "#5C6975" },
@@ -863,17 +864,31 @@ function billKm(air) { return air == null ? null : Math.max(0, Math.round((air -
 function extraFor(cls) { const st = S.settings; return S.prefs.includes("bag") && (st.extraClasses || []).includes(cls.id) ? (+st.extraFee || 0) : 0; }
 /* Qiymət = km × sinfin 1 km qiyməti (pik ×1.2, yağış ×1.3) → daimi endirim (70%) → + əlavə xidmət (endirimsiz).
    Promo kod endirimlə üst-üstə gəlmir: müştəriyə daha əlverişli olan tətbiq olunur. */
+/* Rəqib qiymət təxmini: baza + km × 1 km qiyməti (minimumdan aşağı olmaz), pik/yağış əmsalı ilə; sinif əmsalı Ekonom-a nisbətən */
+function cmpQuote(cls, km, r) {
+  const c = S.settings.cmp; if (!c || !c.on) return null;
+  const refs = (c.refs || []).filter((x) => +x.perKm > 0 || +x.base > 0); if (!refs.length) return null;
+  const eko = (S.settings.classes || []).find((k) => k.id === "eko"), ratio = (+cls.rate || 2) / ((eko && +eko.rate) || 2);
+  const kmN = Math.max(km, +S.settings.minKm || 0);
+  const est = refs.map((x) => { let v = Math.max(+x.min || 0, (+x.base || 0) + (+x.perKm || 0) * kmN); if (x.surge !== false) v *= r.factor; return { name: x.name, v: v * ratio }; });
+  const lo = est.reduce((a, b) => (b.v < a.v ? b : a));
+  const low = Math.round(lo.v * 10) / 10, target = Math.round(Math.max((+c.floor || 0) * ratio, lo.v - (+c.undercut || 0)) * 10) / 10;
+  return { name: lo.name, low, target: Math.min(target, low) };
+}
 function priceFor(cls, km, at) {
   const st = S.settings, r = rateNow(at), base = +cls.rate || 2;
   const perKm = Math.round(base * r.factor * 100) / 100, kmN = Math.max(km, +st.minKm || 0);
   const full = Math.round(Math.max(kmN * perKm, +st.minFare || 0) * 10) / 10;
-  const pct = Math.min(100, Math.max(0, +st.discountPct || 0));
-  const after = Math.round(full * (100 - pct) / 100 * 10) / 10;
-  const extra = extraFor(cls), disc = Math.round((full - after) * 10) / 10, baseP = Math.round((after + extra) * 10) / 10;
+  let pct = Math.min(100, Math.max(0, +st.discountPct || 0));
+  let after = Math.round(full * (100 - pct) / 100 * 10) / 10, fullC = full, cmpInfo = null;
+  /* Rəqib rejimi: qiymət = rəqiblərin ən ucuzu − fərq (Yango/Bolt/Uber düsturları admin paneldə) */
+  const cq = cmpQuote(cls, km, r);
+  if (cq) { fullC = cq.low; after = cq.target; pct = fullC > 0 ? Math.max(0, Math.round((fullC - after) / fullC * 100)) : 0; cmpInfo = cq; }
+  const extra = extraFor(cls), disc = Math.round((fullC - after) * 10) / 10, baseP = Math.round((after + extra) * 10) / 10;
   /* Promo kod (kampaniya, pulsuz gediş): endirimli qiymətdən çıxılır. Sürücü tam məbləği alır — fərqi şirkət ödəyir (promoDiscount). */
   let promoDisc = 0;
   if (S.promo && (!S.promo.cls || !S.promo.cls.length || S.promo.cls.includes(cls.id))) { promoDisc = baseP * (S.promo.percent || 0) / 100; if (S.promo.maxAzn) promoDisc = Math.min(promoDisc, S.promo.maxAzn); promoDisc = Math.round(Math.min(baseP, promoDisc) * 10) / 10; }
-  return { full, price: Math.round((baseP - promoDisc) * 10) / 10, base: baseP, promoDisc, fullTotal: Math.round((full + extra) * 10) / 10, disc, extra, pct,
+  return { full: fullC, cmp: cmpInfo, price: Math.round((baseP - promoDisc) * 10) / 10, base: baseP, promoDisc, fullTotal: Math.round((fullC + extra) * 10) / 10, disc, extra, pct,
     rate: { type: r.type, perKm, perKmDisc: Math.round(perKm * (100 - pct)) / 100 }, surge: r.factor, parts: { kmN, perKm, base } };
 }
 function paintRate() {
@@ -1087,6 +1102,8 @@ async function pinIdle() {
   /* GPS ilə seçilmiş götürülmə nöqtəsi: istifadəçi xəritəni özü sürüşdürməyibsə, xəritənin "idle" hadisəsi (3D əyilmə, panel ölçüsü, zoom) nöqtəni GPS-dən uzaqlaşdırmasın */
   if (!S.pickUser && S.pick && S.pick.auto && S.pos) { pinShow(); return; }
   const ll = pinLatLng();
+  /* Xəritəni kiçik (25 m-dən az) sürüşdürüb GPS yerinə yaxın buraxdısa — nöqtə dəqiq GPS-ə qayıdır */
+  if (S.pickUser && S.pos && !S.pinLock && hav(ll, S.pos) * 1000 < 25) { S.pickUser = false; S.pick = { ...S.pos, addr: S.pick && S.pick.addr && S.pick.addr.indexOf("təyin") < 0 ? S.pick.addr : "Mənim yerim", auto: true, acc: S.posAcc }; reverse(S.pos).then((a) => { if (a && S.pick && S.pick.auto) { S.pick.addr = a; renderHome(); pinShow(); } }); pinShow(); return; }
   if (S.pinLock && hav(ll, S.pinLock) < 0.02) { pinShow(); return; }   // seçilmiş ünvana gəldik — adını saxla
   if (S.pick && hav(ll, S.pick) < 0.008) { pinShow(); return; }          // 8 m-dən az tərpənib
   const id = ++pinRT;
@@ -1108,8 +1125,18 @@ addEventListener("resize", placeLocate);
 let firstFix = true;
 function startGeo() {
   if (!navigator.geolocation) { noGeo(); return; }
+  /* Son məlum yer: tətbiq açılan kimi dərhal göstərilir, real GPS gələndə dəqiqləşir */
+  try {
+    const c = JSON.parse(localStorage.getItem("ytLastPos") || "null");
+    if (c && Date.now() - c.t < 30 * 60 * 1000 && !S.pos) {
+      S.pos = { lat: c.lat, lng: c.lng }; S.posAcc = 999;
+      if (!S.pick) S.pick = { ...S.pos, addr: "Mənim yerim", auto: true, acc: 999 };
+      placeMe(); if (map) panTo(S.pos, 17); renderHome();
+    }
+  } catch (e) {}
   navigator.geolocation.watchPosition((p) => {
     S.pos = { lat: p.coords.latitude, lng: p.coords.longitude }; S.posAcc = p.coords.accuracy || 0;
+    try { localStorage.setItem("ytLastPos", JSON.stringify({ lat: S.pos.lat, lng: S.pos.lng, t: Date.now() })); } catch (e) {}
     placeMe();
     /* İlk mövqe kobud ola bilər — daha dəqiq GPS gələndə götürülmə nöqtəsini yeniləyirik */
     if (!firstFix && !S.pickUser && S.pick && S.pick.auto && S.view === "home" && hav(S.pick, S.pos) * 1000 > 6) {
@@ -1119,7 +1146,7 @@ function startGeo() {
     }
     if (firstFix) {
       firstFix = false; checkRain();
-      if (!S.pick) { S.pick = { ...S.pos, addr: "Mənim yerim", auto: true, acc: S.posAcc }; reverse(S.pos).then((a) => { if (a && S.pick && S.pick.auto) { S.pick.addr = a; renderHome(); } }); }
+      if (!S.pick || (S.pick.auto && !S.pickUser)) { S.pick = { ...S.pos, addr: (S.pick && S.pick.addr) || "Mənim yerim", auto: true, acc: S.posAcc }; reverse(S.pos).then((a) => { if (a && S.pick && S.pick.auto) { S.pick.addr = a; renderHome(); } }); }
       if (S.view === "home" && map) panTo(S.pos, 17);
       renderHome(); loadNearby();
     }
@@ -1456,8 +1483,8 @@ function priceInfo(cls, p) {
   const row = (t, v, sub) => `<div class="pir"><span>${t}${sub ? `<small>${sub}</small>` : ""}</span><b>${money(v)} ₼</b></div>`;
   const surge = p.surge !== 1 ? ` (${p.rate.type === "rain" ? "yağış" : "pik saat"} ×${p.surge})` : "";
   modal("Qiymət necə hesablanır", `<div class="pi">
-    ${row("Məsafə", p.full, `${P.kmN} km × ${money(P.perKm)} ₼${surge}`)}
-    ${p.disc ? row("Endirim −" + p.pct + "%", -p.disc) : ""}
+    ${p.cmp ? row("Bazar qiyməti (" + esc(p.cmp.name) + ")", p.full, `${P.kmN} km · təxmini`) : row("Məsafə", p.full, `${P.kmN} km × ${money(P.perKm)} ₼${surge}`)}
+    ${p.disc ? row(p.cmp ? "YouTaxi endirimi" : "Endirim −" + p.pct + "%", -p.disc) : ""}
     ${p.extra ? row("Əlavə xidmət", p.extra, "Böyük baqaj") : ""}
     ${p.promoDisc ? row("🎁 Promo " + esc(S.promo.code), -p.promoDisc, S.promo.title || "") : ""}
     <div class="pir tot"><span>Cəmi</span><b>${money(p.price)} ₼</b></div></div>
