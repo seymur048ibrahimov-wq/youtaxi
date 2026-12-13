@@ -38,6 +38,7 @@ const EP_PRIV = defineSecret("EPOINT_PRIVATE_KEY");
 const SECRETS = [EP_PUB, EP_PRIV];
 const EP_API = "https://epoint.az/api/1/";
 const DAY = 86400000, WEEK = 7 * DAY;
+let PKG_DAYS = 30; // paket müddəti (settings/taxi.pkgDays), "weeks" sahəsi = neçə dövr ödənilib
 const CUSTOMER_URL = "https://seymur048ibrahimov-wq.github.io/youtaxi/";
 const DRIVER_URL = "https://seymur048ibrahimov-wq.github.io/yousurucu/";
 const r2 = (n) => Math.round((+n || 0) * 100) / 100;
@@ -60,7 +61,8 @@ const withQ = (u, q) => u + (u.includes("?") ? "&" : "?") + q;
 const need = (req) => { if (!req.auth) throw new HttpsError("unauthenticated", "Daxil olun"); return req.auth.uid; };
 async function isAdmin(uid) { const d = await db.doc("admins/" + uid).get(); return d.exists && d.data().active !== false; }
 async function needAdmin(req) { const uid = need(req); if (!(await isAdmin(uid))) throw new HttpsError("permission-denied", "Yalnız admin"); return uid; }
-async function settings() { const d = await db.doc("settings/taxi").get(); return { weeklyFee: 10, cardPayments: false, minWithdraw: 5, ...(d.exists ? d.data() : {}) }; }
+async function settings() { const d = await db.doc("settings/taxi").get(); const o = { pkgFee: 42, pkgDays: 30, wdFeeAmt: 1, wdFeePer: 40, cardPayments: false, minWithdraw: 5, ...(d.exists ? d.data() : {}) }; PKG_DAYS = Math.max(1, +o.pkgDays || 30); return o; }
+const wdFee = (s, a) => r2((+a || 0) / Math.max(1, +s.wdFeePer || 40) * (+s.wdFeeAmt || 0));
 function needCards(s) { if (!s.cardPayments) throw new HttpsError("failed-precondition", "Onlayn kart ödənişi hələ aktiv deyil"); }
 
 // Balans əməliyyatı (tranzaksiya daxilində çağırılır)
@@ -72,7 +74,7 @@ function walletTx(tx, wSnap, uid, amount, type, note, extra) {
 }
 // Paketi N həftə uzadır
 function extendPkg(tx, profSnap, uid, weeks) {
-  const until = Math.max(+(profSnap.exists && profSnap.data().paidUntilMs) || 0, Date.now()) + weeks * WEEK;
+  const until = Math.max(+(profSnap.exists && profSnap.data().paidUntilMs) || 0, Date.now()) + weeks * PKG_DAYS * DAY;
   tx.set(db.doc("taxiDriverProfiles/" + uid), { paidUntilMs: until, lastPaidAtMs: Date.now() }, { merge: true });
   return until;
 }
@@ -96,7 +98,7 @@ exports.taxiCardRegister = onCall({ secrets: SECRETS }, async (req) => {
       method: "wallet" — balansdan; "card" + cardId — saxlanmış kartdan; "card" — yeni kartla səhifə
    ============================================================================= */
 exports.taxiPackagePay = onCall({ secrets: SECRETS }, async (req) => {
-  const uid = need(req), s = await settings(), fee = r2(s.weeklyFee || 10), weeks = Math.max(1, Math.min(12, parseInt(req.data && req.data.weeks) || 1)), amount = r2(fee * weeks);
+  const uid = need(req), s = await settings(), fee = r2(s.pkgFee || 42), weeks = Math.max(1, Math.min(12, parseInt(req.data && req.data.weeks) || 1)), amount = r2(fee * weeks);
   const prof = await db.doc("taxiDriverProfiles/" + uid).get();
   if (!prof.exists || !prof.data().approved) throw new HttpsError("failed-precondition", "Profil hələ təsdiqlənməyib");
   const method = req.data && req.data.method;
@@ -105,7 +107,7 @@ exports.taxiPackagePay = onCall({ secrets: SECRETS }, async (req) => {
     const until = await db.runTransaction(async (tx) => {
       const w = await tx.get(db.doc("taxiWallets/" + uid)), p = await tx.get(db.doc("taxiDriverProfiles/" + uid));
       if ((w.exists ? +w.data().balance || 0 : 0) < amount) throw new HttpsError("failed-precondition", `Balans kifayət etmir (${amount.toFixed(2)} ₼ lazımdır)`);
-      walletTx(tx, w, uid, -amount, "weekly_fee", `${weeks} həftəlik paket · balansdan`, { method: "wallet", weeks });
+      walletTx(tx, w, uid, -amount, "weekly_fee", `${weeks} aylıq paket · balansdan`, { method: "wallet", weeks });
       return extendPkg(tx, p, uid, weeks);
     });
     return { ok: true, paidUntilMs: until };
@@ -118,12 +120,12 @@ exports.taxiPackagePay = onCall({ secrets: SECRETS }, async (req) => {
   if (cardId) {
     const c = await db.doc("taxiCards/" + cardId).get();
     if (!c.exists || c.data().uid !== uid || c.data().status !== "active") throw new HttpsError("not-found", "Kart tapılmadı");
-    const j = await epoint("execute-pay", { card_id: cardId, order_id: orderId, amount, currency: "AZN", description: `YouTaxi paket ${weeks} həftə` });
+    const j = await epoint("execute-pay", { card_id: cardId, order_id: orderId, amount, currency: "AZN", description: `YouTaxi paket ${weeks} ay` });
     if (j.status !== "success") { await db.doc("taxiPayments/" + orderId).update({ status: "failed", message: j.message || "" }); throw new HttpsError("aborted", j.message || "Ödəniş alınmadı"); }
     await settlePayment(orderId, { status: "success", transaction: j.transaction, amount });
     return { ok: true };
   }
-  const j = await epoint("request", { order_id: orderId, amount, currency: "AZN", description: `YouTaxi paket ${weeks} həftə`, success_redirect_url: withQ(back, "pay=ok"), error_redirect_url: withQ(back, "pay=fail") });
+  const j = await epoint("request", { order_id: orderId, amount, currency: "AZN", description: `YouTaxi paket ${weeks} ay`, success_redirect_url: withQ(back, "pay=ok"), error_redirect_url: withQ(back, "pay=fail") });
   if (!epOk(j) || !j.redirect_url) throw new HttpsError("unavailable", j.message || "Bank cavab vermədi");
   return { url: j.redirect_url };
 });
@@ -153,7 +155,7 @@ async function settlePayment(orderId, p) {
     if (v.kind === "package") {
       const pr = await tx.get(db.doc("taxiDriverProfiles/" + v.uid));
       const until = extendPkg(tx, pr, v.uid, v.weeks || 1);
-      tx.set(db.collection("taxiWalletTx").doc(), { uid: v.uid, amount: -r2(v.amount), type: "weekly_fee", method: "card", weeks: v.weeks || 1, note: `${v.weeks || 1} həftəlik paket · kartla`, by: "epoint", transaction: p.transaction || "", createdAtMs: Date.now(), cashOnly: true });
+      tx.set(db.collection("taxiWalletTx").doc(), { uid: v.uid, amount: -r2(v.amount), type: "weekly_fee", method: "card", weeks: v.weeks || 1, note: `${v.weeks || 1} aylıq paket · kartla`, by: "epoint", transaction: p.transaction || "", createdAtMs: Date.now(), cashOnly: true });
       tx.update(ref, { status: "success", transaction: p.transaction || "", paidUntilMs: until, updatedAtMs: Date.now() });
     } else if (v.kind === "topup") {
       const w = await tx.get(db.doc("taxiWallets/" + v.uid));
@@ -244,7 +246,7 @@ exports.taxiChargeRide = onCall({ secrets: SECRETS }, async (req) => {
    6) Admin: pul çıxarmanı kartla köçür (Epoint payout — refund-request)
    ============================================================================= */
 exports.taxiPayout = onCall({ secrets: SECRETS }, async (req) => {
-  const by = await needAdmin(req), id = String(req.data && req.data.withdrawalId || "");
+  const sPay = await settings(), by = await needAdmin(req), id = String(req.data && req.data.withdrawalId || "");
   const ref = db.doc("taxiWithdrawals/" + id);
   // 1) balansdan çıx və "processing" et (ikiqat ödənişin qarşısını alır)
   const w = await db.runTransaction(async (tx) => {
@@ -254,10 +256,10 @@ exports.taxiPayout = onCall({ secrets: SECRETS }, async (req) => {
     const wal = await tx.get(db.doc("taxiWallets/" + v.uid));
     if ((wal.exists ? +wal.data().balance || 0 : 0) < +v.amount) throw new HttpsError("failed-precondition", "Balans kifayət etmir");
     walletTx(tx, wal, v.uid, -(+v.amount), "withdraw", "Pul çıxarma · " + (v.cardMask || ""), { withdrawalId: id });
-    tx.update(ref, { status: "processing", by, processingAtMs: Date.now() });
+    tx.update(ref, { status: "processing", by, processingAtMs: Date.now(), fee: wdFee(sPay, v.amount), net: r2(v.amount - wdFee(sPay, v.amount)) });
     return v;
   });
-  const j = await epoint("refund-request", { card_id: w.cardId, order_id: "wd_" + id, amount: r2(w.amount), currency: "AZN", description: "YouTaxi sürücü ödənişi" });
+  const j = await epoint("refund-request", { card_id: w.cardId, order_id: "wd_" + id, amount: r2(w.amount - wdFee(sPay, w.amount)), currency: "AZN", description: "YouTaxi sürücü ödənişi" });
   if (j.status === "success") { await ref.update({ status: "paid", paidAtMs: Date.now(), transaction: j.transaction || "" }); return { ok: true }; }
   // alınmadı — pulu balansa qaytar
   await db.runTransaction(async (tx) => { const wal = await tx.get(db.doc("taxiWallets/" + w.uid)); walletTx(tx, wal, w.uid, +w.amount, "adjust", "Pul çıxarma alınmadı — geri qaytarıldı", { withdrawalId: id }); tx.update(ref, { status: "pending", payoutError: j.message || "" }); });
@@ -268,7 +270,7 @@ exports.taxiPayout = onCall({ secrets: SECRETS }, async (req) => {
    7) Gündəlik: paket avtomatik yenilənməsi + paketi bitənləri xəttdən çıxar
    ============================================================================= */
 exports.taxiDaily = onSchedule({ schedule: "every 6 hours", timeZone: "Asia/Baku" }, async () => {
-  const s = await settings(), fee = r2(s.weeklyFee || 10), now = Date.now();
+  const s = await settings(), fee = r2(s.pkgFee || 42), now = Date.now();
   const snap = await db.collection("taxiDriverProfiles").where("approved", "==", true).get();
   let renewed = 0, off = 0;
   for (const d of snap.docs) {
@@ -278,7 +280,7 @@ exports.taxiDaily = onSchedule({ schedule: "every 6 hours", timeZone: "Asia/Baku
         const w = await tx.get(db.doc("taxiWallets/" + d.id)), pr = await tx.get(d.ref);
         if ((+pr.data().paidUntilMs || 0) > now + 6 * 3600000) return true;
         if ((w.exists ? +w.data().balance || 0 : 0) < fee) return false;
-        walletTx(tx, w, d.id, -fee, "weekly_fee", "Həftəlik paket · avtomatik (balansdan)", { method: "wallet", weeks: 1, auto: true });
+        walletTx(tx, w, d.id, -fee, "weekly_fee", "Aylıq paket · avtomatik (balansdan)", { method: "wallet", weeks: 1, auto: true });
         extendPkg(tx, pr, d.id, 1); return true;
       });
       if (ok) renewed++;

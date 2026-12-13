@@ -1402,7 +1402,7 @@ function renderSvc() {
   const km = S.drop && S.quoteKm != null ? S.quoteKm : null;
   $("svcRow").innerHTML = S.settings.classes.map((c) => {
     const pp = km != null ? priceFor(c, km, null) : null;
-    const pr = pp ? `<span class="pr">${money(pp.price)} ₼</span>${pp.disc ? `<span class="old">${money(pp.fullTotal)} ₼</span>` : ""}` : `<span class="pr wait">Ünvanı seçin</span>`;
+    const pr = pp ? `<span class="pr">${money(pp.price)} ₼</span>${pp.disc ? `<span class="old">${money(pp.fullTotal)} ₼</span>` : ""}${pp.cmp ? `<span style="display:block;font-size:10px;font-weight:700;color:#22c55e;margin-top:2px">Yango · Bolt · Uber-dən ucuz</span>` : ""}` : `<span class="pr wait">Ünvanı seçin</span>`;
     return `<button data-c="${c.id}" class="${c.id === S.cls ? "on" : ""}">${carMini(c)}<b>${esc(c.name)}</b>${pr}</button>`;
   }).join("");
   $("svcRow").querySelectorAll("button").forEach((b) => b.onclick = () => { S.cls = b.dataset.c; localStorage.setItem("bgtCls", S.cls); if (S.drop) goOptions(); else { renderSvc(); openSearch("drop"); } });

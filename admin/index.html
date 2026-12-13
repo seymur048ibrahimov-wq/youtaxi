@@ -151,7 +151,7 @@ const DOCS = [["selfie", "🤳", "Profil şəkli"], ["id", "🪪", "Şəxsiyyət
 const RS = { searching: ["Axtarılır", "y"], scheduled: ["Planlı", "b"], accepted: ["Sürücü yolda", "b"], arrived: ["Sürücü gəldi", "b"], ongoing: ["Yolda", "y"], completed: ["Tamamlandı", "g"], cancelled: ["Ləğv", "r"], no_driver: ["Sürücü yox", "r"] };
 const DS = { draft: ["Qaralama", ""], pending: ["Yoxlanılır", "y"], approved: ["Təsdiqli", "g"], rejected: ["Rədd", "r"], blocked: ["Bloklu", "r"] };
 const payTxt = (p) => p === "cash" ? "💵 Nağd" : p === "online" ? "💳 Onlayn" : "🏧 POS";
-const DEF_SET = { weeklyFee: 10, trialDays: 7, commissionPct: 0, minWithdraw: 5, maxCarAge: 8, waitFree: 3, waitPerMin: 0.2, minKm: 1, minFare: 0, airCut: 0.2, discountPct: 70, peakFactor: 1.2, rainFactor: 1.3, extraFee: 2, rainMode: "auto", cardPayments: false, whatsapp: "994702484852",
+const DEF_SET = { pkgFee: 42, pkgDays: 30, wdFeeAmt: 1, wdFeePer: 40, trialDays: 7, commissionPct: 0, minWithdraw: 5, maxCarAge: 8, waitFree: 3, waitPerMin: 0.2, minKm: 1, minFare: 0, airCut: 0.2, discountPct: 70, peakFactor: 1.2, rainFactor: 1.3, extraFee: 2, rainMode: "auto", cardPayments: false, whatsapp: "994702484852",
   classes: [{ id: "eko", name: "Ekonom", rate: 2 }, { id: "komfort", name: "Komfort", rate: 2.5 }, { id: "biznes", name: "Biznes", rate: 2.2 }, { id: "xl", name: "Minivan", rate: 2.2 }, { id: "yuk", name: "Yük daşıma", rate: 2 }, { id: "pet", name: "Ev heyvanı", rate: 3 }] };
 
 const A = { me: null, admin: null, page: "dash", drivers: [], live: {}, rides: [], wds: [], promos: [], pays: [], settings: { ...DEF_SET }, unsub: [], q: "", f: "all" };
@@ -235,7 +235,7 @@ function pDash() {
     <div class="kpi"><span>Aktiv sifariş</span><b>${active.length}</b><small>${active.filter((r) => r.status === "searching").length} sürücü axtarır</small></div>
     <div class="kpi"><span>Xəttdə sürücü</span><b>${online.length}</b><small>${busy} məşğul · ${online.length - busy} boş</small></div>
     <div class="kpi"><span>Paket gəliri (bu ay)</span><b>${money(fee(m0))} ₼</b><small>bu həftə ${money(fee(w0))} ₼</small></div>
-    <div class="kpi"><span>Aktiv paketli sürücü</span><b>${paid.length}</b><small>${approved.length} təsdiqli · həftəlik potensial ${money(approved.length * (+A.settings.weeklyFee || 10))} ₼</small></div>
+    <div class="kpi"><span>Aktiv paketli sürücü</span><b>${paid.length}</b><small>${approved.length} təsdiqli · aylıq potensial ${money(approved.length * (+A.settings.pkgFee || 42))} ₼</small></div>
     <div class="kpi"><span>Səfər dövriyyəsi (bu ay)</span><b>${money(gmv(m0))} ₼</b><small>hamısı sürücülərə (komissiya ${A.settings.commissionPct || 0}%)</small></div>
     <div class="kpi"><span>Promo xərci (bu ay)</span><b>${money(promoCost)} ₼</b><small>şirkətin ödədiyi pulsuz gedişlər</small></div>
     <div class="kpi"><span>Gözləyən işlər</span><b>${A.drivers.filter((d) => d.status === "pending").length + A.wds.filter((w) => w.status === "pending").length}</b><small>${A.drivers.filter((d) => d.status === "pending").length} sürücü · ${A.wds.filter((w) => w.status === "pending").length} pul çıxarma</small></div>
@@ -402,9 +402,9 @@ async function driverDrawer(id) {
     if ($("dBlk")) $("dBlk").onclick = async () => { const why = prompt("Blok səbəbi:"); if (!why) return; await D({ approved: false, status: "blocked", blockReason: why, blockedAtMs: Date.now() }, "Bloklandı"); await setDoc(doc(db, "taxiDrivers", id), { online: false, updatedAtMs: Date.now() }, { merge: true }).catch(() => {}); };
     if ($("dUnb")) $("dUnb").onclick = () => D({ approved: true, status: "approved", blockReason: "" }, "Blokdan çıxarıldı");
     if ($("dPkg")) $("dPkg").onclick = async () => {
-      const fee = +A.settings.weeklyFee || 10, w = prompt(`Neçə həftəlik ödəniş qəbul edildi? (1 həftə = ${money(fee)} ₼, nağd)`, "1"); if (!w) return; const n = Math.max(1, Math.min(52, parseInt(w) || 1));
-      const until = Math.max(+d.paidUntilMs || 0, Date.now()) + n * 7 * DAY;
-      try { await addDoc(collection(db, "taxiWalletTx"), { uid: id, amount: -r2(fee * n), type: "weekly_fee", method: "cash", weeks: n, note: `${n} həftə · nağd (ofis)`, by: A.me.email || "", createdAtMs: Date.now(), cashOnly: true }); await D({ paidUntilMs: until, lastPaidAtMs: Date.now() }, `Paket ${fd(until)} tarixinədək aktivdir ✅`); } catch (e) { toast(err(e)); }
+      const fee = +A.settings.pkgFee || 42, w = prompt(`Neçə aylıq ödəniş qəbul edildi? (1 ay = ${money(fee)} ₼, nağd)`, "1"); if (!w) return; const n = Math.max(1, Math.min(52, parseInt(w) || 1));
+      const until = Math.max(+d.paidUntilMs || 0, Date.now()) + n * (+A.settings.pkgDays || 30) * DAY;
+      try { await addDoc(collection(db, "taxiWalletTx"), { uid: id, amount: -r2(fee * n), type: "weekly_fee", method: "cash", weeks: n, note: `${n} ay · nağd (ofis)`, by: A.me.email || "", createdAtMs: Date.now(), cashOnly: true }); await D({ paidUntilMs: until, lastPaidAtMs: Date.now() }, `Paket ${fd(until)} tarixinədək aktivdir ✅`); } catch (e) { toast(err(e)); }
     };
     if ($("dDays")) $("dDays").onclick = () => { const v = prompt("Paketin bitmə tarixi (YYYY-AA-GG SS:DD):", new Date((+d.paidUntilMs || Date.now()) + 4 * 3600000).toISOString().slice(0, 16).replace("T", " ")); if (!v) return; const t = new Date(v.replace(" ", "T") + ":00+04:00").getTime(); if (!t) return toast("Tarix düzgün deyil"); D({ paidUntilMs: t }, "Paket müddəti dəyişdi"); };
     $("dWal").onclick = async () => { const v = prompt("Məbləğ (+ artırır, − azaldır), ₼:", "0"); const a = r2(v); if (!a) return; const note = prompt("Qeyd:", a > 0 ? "Bonus" : "Düzəliş") || ""; try { await walletOp(id, a, a > 0 && /bonus/i.test(note) ? "bonus" : "adjust", note); toast("Balans yeniləndi"); await load(); draw(); } catch (e) { toast(err(e)); } };
@@ -418,12 +418,12 @@ addEventListener("keydown", (e) => { if (e.key === "Escape" && $("drw")) closeDr
 
 /* ---------------- Paketlər və gəlir ---------------- */
 function pMoney() {
-  const now = Date.now(), fee = +A.settings.weeklyFee || 10, ap = A.drivers.filter((d) => d.approved && d.status !== "blocked");
+  const now = Date.now(), fee = +A.settings.pkgFee || 42, ap = A.drivers.filter((d) => d.approved && d.status !== "blocked");
   const act = ap.filter((d) => (+d.paidUntilMs || 0) > now), soon = act.filter((d) => d.paidUntilMs - now < 2 * DAY), exp = ap.filter((d) => (+d.paidUntilMs || 0) <= now);
   const sum = (from) => A.pays.filter((p) => (p.createdAtMs || 0) >= from).reduce((a, p) => a + Math.abs(+p.amount || 0), 0);
   const L = (list, lbl) => list.length ? `<table>${list.map((d) => `<tr class="cl" data-drv="${d.id}"><td><b>${esc(d.name)}</b><br><small class="mut">${esc(d.phone)}</small></td><td>${esc(d.plate)}</td><td>${d.paidUntilMs ? fd(d.paidUntilMs) : "—"}</td></tr>`).join("")}</table>` : `<p class="mut">${lbl}</p>`;
   return head("Paketlər və gəlir") + `<div class="grid">
-    <div class="kpi"><span>Həftəlik paket haqqı</span><b>${money(fee)} ₼</b><small>Parametrlərdən dəyişin</small></div>
+    <div class="kpi"><span>Aylıq paket haqqı</span><b>${money(fee)} ₼</b><small>Parametrlərdən dəyişin</small></div>
     <div class="kpi"><span>Aktiv paket</span><b>${act.length}</b><small>${ap.length} təsdiqli sürücüdən</small></div>
     <div class="kpi"><span>Gəlir: bu həftə</span><b>${money(sum(weekStart()))} ₼</b></div>
     <div class="kpi"><span>Gəlir: bu ay</span><b>${money(sum(monthStart()))} ₼</b></div>
@@ -444,7 +444,7 @@ function pWd() {
 document.addEventListener("click", async (e) => {
   const t = e.target.closest("[data-wp],[data-wr],[data-wa]"); if (!t) return;
   const id = t.dataset.wp || t.dataset.wr || t.dataset.wa, w = A.wds.find((x) => x.id === id); if (!w) return;
-  if (t.dataset.wp) { if (!confirm(`${money(w.amount)} ₼ ${w.cardMask || ""} kartına köçürüldü? Məbləğ sürücünün balansından çıxılacaq.`)) return; try { await walletOp(w.uid, -(+w.amount), "withdraw", "Pul çıxarma · " + (w.cardMask || "")); await updateDoc(doc(db, "taxiWithdrawals", id), { status: "paid", paidAtMs: Date.now(), by: A.me.email || "", cardNumber: "" }); toast("Ödənildi ✅"); } catch (er) { toast(err(er), 4000); } }
+  if (t.dataset.wp) { if (!confirm(`${money(w.net != null ? w.net : w.amount)} ₼ (haqq ${money(w.fee || 0)} ₼ çıxılıb) ${w.cardMask || ""} kartına köçürüldü? ${money(w.amount)} ₼ sürücünün balansından çıxılacaq.`)) return; try { await walletOp(w.uid, -(+w.amount), "withdraw", "Pul çıxarma · " + (w.cardMask || "")); await updateDoc(doc(db, "taxiWithdrawals", id), { status: "paid", paidAtMs: Date.now(), by: A.me.email || "", cardNumber: "" }); toast("Ödənildi ✅"); } catch (er) { toast(err(er), 4000); } }
   if (t.dataset.wr) { const why = prompt("Rədd səbəbi:"); if (!why) return; try { await updateDoc(doc(db, "taxiWithdrawals", id), { status: "rejected", reason: why, by: A.me.email || "", cardNumber: "" }); toast("Rədd edildi"); } catch (er) { toast(err(er)); } }
   if (t.dataset.wa) { if (!confirm("Epoint ilə avtomatik köçürülsün?")) return; try { await callFn("taxiPayout", { withdrawalId: id }); toast("Köçürmə göndərildi"); } catch (er) { toast(err(er), 4500); } }
 });
@@ -523,7 +523,7 @@ function pSettings() {
   const s = A.settings, cls = DEF_SET.classes.map((c) => ({ ...c, ...((s.classes || []).find((x) => x.id === c.id) || {}) }));
   const f = (k, t, step, hint) => `<div><label>${t}</label><input data-k="${k}" type="number" step="${step || 0.01}" value="${s[k] != null ? s[k] : ""}">${hint ? `<small class="mut">${hint}</small>` : ""}</div>`;
   return head("Tariflər və parametrlər", `<button class="btn" id="sSave">💾 Yadda saxla</button>`) + `
-  <div class="card"><h3>💰 Biznes modeli</h3><div class="row">${f("weeklyFee", "Həftəlik paket haqqı (₼)", 0.5)}${f("trialDays", "Yeni sürücüyə pulsuz günlər", 1)}${f("commissionPct", "Komissiya % (0 = yoxdur)", 0.5)}${f("minWithdraw", "Minimum pul çıxarma (₼)", 0.5)}</div>
+  <div class="card"><h3>💰 Biznes modeli</h3><div class="row">${f("pkgFee", "Aylıq paket haqqı (₼)", 0.5)}${f("pkgDays", "Paket müddəti (gün)", 1)}${f("wdFeeAmt", "Çıxarış haqqı (₼)", 0.1)}${f("wdFeePer", "…hər neçə ₼-a", 1)}${f("trialDays", "Yeni sürücüyə pulsuz günlər", 1)}${f("commissionPct", "Komissiya % (0 = yoxdur)", 0.5)}${f("minWithdraw", "Minimum pul çıxarma (₼)", 0.5)}</div>
     <label style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" id="sCard" style="width:auto" ${s.cardPayments ? "checked" : ""}> Onlayn kart ödənişləri aktivdir (Epoint qoşulandan və Cloud Functions yayımlanandan sonra açın)</label></div>
   <div class="card"><h3>🚕 Siniflər — 1 km qiyməti (₼)</h3><div class="row">${cls.map((c) => `<div><label>${esc(c.name)}</label><input data-cls="${c.id}" type="number" step="0.05" value="${c.rate}"></div>`).join("")}</div></div>
   <div class="card"><h3>📐 Qiymət hesablanması</h3><div class="row">${f("discountPct", "Daimi endirim %", 1, "Qiymət həmişə endirimli göstərilir")}${f("minKm", "Minimum km", 0.1)}${f("minFare", "Minimum qiymət ₼ (endirimdən əvvəl)", 0.1)}${f("airCut", "Düz xətdən çıxılan km", 0.05)}</div>
