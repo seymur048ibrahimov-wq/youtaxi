@@ -1084,6 +1084,8 @@ function pinShow() {
   placePin();
 }
 async function pinIdle() {
+  /* GPS ilə seçilmiş götürülmə nöqtəsi: istifadəçi xəritəni özü sürüşdürməyibsə, xəritənin "idle" hadisəsi (3D əyilmə, panel ölçüsü, zoom) nöqtəni GPS-dən uzaqlaşdırmasın */
+  if (!S.pickUser && S.pick && S.pick.auto && S.pos) { pinShow(); return; }
   const ll = pinLatLng();
   if (S.pinLock && hav(ll, S.pinLock) < 0.02) { pinShow(); return; }   // seçilmiş ünvana gəldik — adını saxla
   if (S.pick && hav(ll, S.pick) < 0.008) { pinShow(); return; }          // 8 m-dən az tərpənib
@@ -1573,7 +1575,7 @@ $("pickNo").onclick = () => { const t = S.pickMode; endPick(); if (t !== "home" 
 /* ---------------- Ana düymələr ---------------- */
 $("whereBtn").onclick = () => openSearch("drop");
 $("backHome").onclick = () => { clearRoute(); S.route = null; show("home"); renderHome(); const p = S.pick || S.pos; if (p) { S.pinLock = S.pick ? { lat: S.pick.lat, lng: S.pick.lng } : null; setTimeout(() => panTo(p, 16), 60); } };
-$("locBtn").onclick = () => { if (!S.pos) { toast("GPS icazəsini yoxlayın"); permFlow(true); return; } S.pickUser = false; S.pinLock = null; panTo(S.pos, 17); };
+$("locBtn").onclick = () => { if (!S.pos) { toast("GPS icazəsini yoxlayın"); permFlow(true); return; } S.pickUser = false; S.pinLock = null; S.pick = { ...S.pos, addr: "Mənim yerim", auto: true, acc: S.posAcc }; reverse(S.pos).then((a) => { if (a && S.pick && S.pick.auto) { S.pick.addr = a; renderHome(); pinShow(); } }); panTo(S.pos, 17); renderHome(); };
 $("fromBtn").onclick = () => openSearch("pick");
 $("abSum").onclick = () => openSearch("drop");
 $("mapNote").onclick = () => apiCheck();
