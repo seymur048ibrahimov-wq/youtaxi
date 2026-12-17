@@ -480,6 +480,18 @@ textarea.inp{height:auto;padding:12px 16px;min-height:80px}
 .bpin{box-shadow:0 10px 20px -8px rgba(255,194,14,.6)}
 .rlbl{box-shadow:0 8px 18px -8px rgba(0,0,0,.8)}
 .mapnote{top:calc(18px + var(--safe-t))}
+
+/* ===== v6: bağlantı zolağı, səfər təfərrüatı ===== */
+.netbar{position:fixed;left:50%;top:calc(66px + var(--safe-t));transform:translate(-50%,-12px);z-index:79;display:flex;align-items:center;gap:8px;max-width:92vw;white-space:nowrap;padding:9px 14px;border-radius:999px;
+  background:rgba(142,31,62,.96);border:1px solid rgba(255,138,155,.45);font-size:12.5px;font-weight:800;box-shadow:0 12px 26px -12px #000;opacity:0;pointer-events:none;transition:.25s}
+.netbar.on{opacity:1;transform:translate(-50%,0)}
+.netbar.back{background:rgba(14,90,60,.96);border-color:rgba(120,230,170,.45)}
+.hc{cursor:pointer}
+.hc:active{transform:scale(.99)}
+.hd-row{display:flex;justify-content:space-between;gap:12px;padding:10px 2px;border-bottom:1px solid var(--line);font-size:14px}
+.hd-row span{color:var(--mut);font-weight:600} .hd-row b{text-align:right;font-weight:800}
+.hd-route{margin:2px 0 8px;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid var(--line);font-size:14px;font-weight:700;line-height:1.55}
+.hd-route i{font-style:normal;color:var(--em)} .hd-route em{font-style:normal;color:var(--pink)}
 </style>
 </head>
 <body>
@@ -632,10 +644,11 @@ textarea.inp{height:auto;padding:12px 16px;min-height:80px}
   <button class="mi" data-go="support"><span class="e">💬</span>Dəstək</button>
   <button class="mi out" data-go="delacc" id="miDel"><span class="e">🗑️</span>Hesabı sil</button>
   <button class="mi out" data-go="logout" id="miOut"><span class="e">🚪</span>Çıxış</button>
-  <div class="dfoot">YouTaxi · v5.0 3D · <a class="lnk" href="privacy-policy.html" target="_blank">Gizlilik</a></div>
+  <div class="dfoot">YouTaxi · v6.0 · <a class="lnk" href="privacy-policy.html" target="_blank">Gizlilik</a></div>
 </nav>
 
 <div id="modalRoot"></div>
+<div class="netbar" id="netBar" role="status" aria-live="polite"></div>
 <div class="toast" id="toast"></div>
 <script type="module">
 /* =====================================================================
@@ -919,47 +932,11 @@ async function checkRain() {
 setInterval(checkRain, 10 * 60 * 1000);
 
 /* ---------------- Google Maps ---------------- */
-const STYLE_DARK = [ /* "Bakı gecəsi" — zümrüd/dəniz mavisi premium üslub */
-  { elementType: "geometry", stylers: [{ color: "#10272a" }] },
-  { elementType: "labels.text.fill", stylers: [{ color: "#a3c4c0" }] },
-  { elementType: "labels.text.stroke", stylers: [{ color: "#0b1d1f" }, { weight: 3 }] },
-  { elementType: "labels.icon", stylers: [{ visibility: "off" }] },
-  { featureType: "administrative", elementType: "geometry.stroke", stylers: [{ color: "#2c5458" }] },
-  { featureType: "administrative.land_parcel", stylers: [{ visibility: "off" }] },
-  { featureType: "administrative.locality", elementType: "labels.text.fill", stylers: [{ color: "#d6f2ec" }] },
-  { featureType: "administrative.neighborhood", elementType: "labels.text.fill", stylers: [{ color: "#7fa9a4" }] },
-  { featureType: "landscape.man_made", elementType: "geometry", stylers: [{ color: "#132f33" }] },
-  { featureType: "landscape.natural", elementType: "geometry", stylers: [{ color: "#0f2a27" }] },
-  { featureType: "poi", elementType: "geometry", stylers: [{ color: "#143236" }] },
-  { featureType: "poi", elementType: "labels", stylers: [{ visibility: "off" }] },
-  { featureType: "poi.park", elementType: "geometry", stylers: [{ color: "#11463a" }] },
-  { featureType: "road", elementType: "geometry.fill", stylers: [{ color: "#2a4c52" }] },
-  { featureType: "road", elementType: "geometry.stroke", stylers: [{ color: "#0d2124" }] },
-  { featureType: "road", elementType: "labels.text.fill", stylers: [{ color: "#b4d3cf" }] },
-  { featureType: "road.local", elementType: "geometry.fill", stylers: [{ color: "#22403f" }] },
-  { featureType: "road.arterial", elementType: "geometry.fill", stylers: [{ color: "#33616a" }] },
-  { featureType: "road.highway", elementType: "geometry.fill", stylers: [{ color: "#1d7f7c" }] },
-  { featureType: "road.highway", elementType: "geometry.stroke", stylers: [{ color: "#0b3c3f" }] },
-  { featureType: "road.highway", elementType: "labels.text.fill", stylers: [{ color: "#e3fff8" }] },
-  { featureType: "transit.line", elementType: "geometry", stylers: [{ color: "#3a2a44" }] },
-  { featureType: "transit.station", stylers: [{ visibility: "off" }] },
-  { featureType: "water", elementType: "geometry", stylers: [{ color: "#0a4a6b" }] },
-  { featureType: "water", elementType: "labels.text.fill", stylers: [{ color: "#6cc3e6" }] }
-];
-const STYLE_DAY = [
-  { elementType: "geometry", stylers: [{ color: "#f3f1ea" }] },
-  { elementType: "labels.icon", stylers: [{ visibility: "off" }] },
-  { elementType: "labels.text.fill", stylers: [{ color: "#5b6b68" }] },
-  { elementType: "labels.text.stroke", stylers: [{ color: "#f7f5ef" }] },
-  { featureType: "poi", elementType: "labels", stylers: [{ visibility: "off" }] },
-  { featureType: "poi.park", elementType: "geometry", stylers: [{ color: "#cfe9dc" }] },
-  { featureType: "road", elementType: "geometry", stylers: [{ color: "#ffffff" }] },
-  { featureType: "road.highway", elementType: "geometry", stylers: [{ color: "#bfe6dc" }] },
-  { featureType: "road.highway", elementType: "geometry.stroke", stylers: [{ color: "#7cc9b6" }] },
-  { featureType: "transit", stylers: [{ visibility: "off" }] },
-  { featureType: "water", elementType: "geometry", stylers: [{ color: "#a9d8ea" }] }
-];
-const GMAPS_MAP_ID = "DEMO_MAP_ID";   /* 3D (vektor) xəritə üçün. Öz Map ID-nizi Google Cloud → Map Management-dən yaradıb bura yazın */
+/* 3D (vektor) xəritə üçün Map ID. Öz Map ID-lərinizi Google Cloud → Map Management-dən yaradın (vektor, "JavaScript") və
+   ya aşağıya yazın, ya da Firestore settings/taxi sənədinə mapIdDark / mapIdDay kimi əlavə edin (kodu dəyişmədən).
+   Boş qalsa Google-un DEMO_MAP_ID-si işlənir. Gecə və gündüz üçün eyni ID də yaza bilərsiniz. */
+const MAP_IDS = { dark: "", day: "" };
+const mapIdNow = () => ((S.mapDark ? (S.settings.mapIdDark || MAP_IDS.dark) : (S.settings.mapIdDay || MAP_IDS.day)) || "DEMO_MAP_ID");
 const M3 = { on: localStorage.getItem("ytMap3d") !== "0", traffic: false, layer: null, tilt: 55 };
 let map, geocoder, HtmlMk = null, meMk = null, routeLines = [], pins = [], dashTimer = null, radarMk = null, driverMk = null, mapsOK = false;
 /* Google Maps xətasının dəqiq səbəbini tuturuq (konsola yazdığı kod) */
@@ -1014,13 +991,14 @@ async function initMap() {
 }
 function buildMap(cam) {
   cam = cam || null;
+  const mid = mapIdNow(); S.builtMapId = mid;
   const opts = {
     center: cam ? cam.center : BAKU, zoom: cam ? cam.zoom : (M3.on ? 16 : 14), disableDefaultUI: true, clickableIcons: false, gestureHandling: "greedy",
     backgroundColor: S.mapDark ? "#10272a" : "#f3f1ea", keyboardShortcuts: false,
-    mapId: GMAPS_MAP_ID, tilt: cam ? cam.tilt : (M3.on ? M3.tilt : 0), heading: cam ? cam.heading : 0, isFractionalZoomEnabled: true, rotateControl: false
+    mapId: mid, tilt: cam ? cam.tilt : (M3.on ? M3.tilt : 0), heading: cam ? cam.heading : 0, isFractionalZoomEnabled: true, rotateControl: false
   };
   try { if (google.maps.RenderingType) opts.renderingType = google.maps.RenderingType.VECTOR; } catch (e) {}
-  if (GMAPS_MAP_ID === "DEMO_MAP_ID" && google.maps.ColorScheme) opts.colorScheme = S.mapDark ? google.maps.ColorScheme.DARK : google.maps.ColorScheme.LIGHT;
+  if (mid === "DEMO_MAP_ID" && google.maps.ColorScheme) opts.colorScheme = S.mapDark ? google.maps.ColorScheme.DARK : google.maps.ColorScheme.LIGHT;
   map = new google.maps.Map($("map"), opts);
   geocoder = new google.maps.Geocoder();
   mapsOK = true;
@@ -1055,7 +1033,7 @@ function rebuildMap() {
   mks.forEach((m) => m.setMap(map));
   if (M3.layer && M3.traffic) M3.layer.setMap(map);
 }
-function setMapStyle() { if (!map) return; if (GMAPS_MAP_ID) { $("msT").textContent = S.mapDark ? "Gecə" : "Gündüz"; rebuildMap(); return; } map.setOptions({ styles: S.mapDark ? STYLE_DARK : STYLE_DAY, backgroundColor: S.mapDark ? "#10272a" : "#f3f1ea" }); $("msT").textContent = S.mapDark ? "Gecə" : "Gündüz"; }
+function setMapStyle() { $("msT").textContent = S.mapDark ? "Gecə" : "Gündüz"; if (map) rebuildMap(); }
 function placeMe() {
   if (!map || !HtmlMk || !S.pos) return;
   if (!meMk) { meMk = new HtmlMk(S.pos, "", "mk-me", 5); meMk.setMap(map); } else meMk.setPos(S.pos);
@@ -1154,7 +1132,7 @@ function startGeo() {
 }
 function noGeo(err) {
   toast(err && err.code === 1 ? "📍 Yer icazəsi verilməyib — brauzerdə bu sayt üçün \"Yer\" icazəsini açın və ya nöqtəni əl ilə seçin" : "Yeriniz təyin olunmadı — götürülmə nöqtəsini əl ilə seçin", 5000);
-  S.pos = null; if (!S.pick) S.pick = null; checkRain(); renderHome();
+  S.pos = null; if (!S.pick) S.pick = null; checkRain(); renderHome(); loadNearby();
 }
 
 /* ---------------- Ünvan: geocode / axtarış ---------------- */
@@ -1455,7 +1433,6 @@ function renderOpts(fresh) {
   const pill = r.type === "std" ? `<span class="pill lock" id="lockPill">🔒 Qiymət sabitdir</span>` : `<span class="pill ${r.type}">${r.type === "rain" ? "🌧 Yağış tarifi" : "⚡ Pik saat tarifi"}</span>`;
   $("abSum").innerHTML = `<div class="ab"><i class="a"></i><span>${esc(S.pick.addr)}</span></div>${S.stops.filter(Boolean).map((x) => `<div class="ab"><i class="s"></i><span>${esc(x.addr)}</span></div>`).join("")}<div class="ab"><i class="b"></i><span>${esc(S.drop.addr)}</span></div>`;
   $("tripSum").innerHTML = `<span>📏 <b>${kmTxt(S.route.bill != null ? S.route.bill : S.route.km)}</b></span><span>⏱ <b>${fmtMin(S.route.min)}</b></span>${pill}`;
-  const near = S.nearCount || 0;
   $("clsList").innerHTML = S.settings.classes.map((c) => {
     const p = priceFor(c, S.route.bill != null ? S.route.bill : S.route.km, S.when ? new Date(S.when) : null);
     const eta = nearestEta(c.id);
@@ -1642,7 +1619,7 @@ async function apiCheck() {
 }
 window.__apiCheck = apiCheck;
 
-/* ---------------- Alt paneli/* ---------------- Alt paneli barmaqla yuxarı / aşağı çəkmək ---------------- */
+/* ---------------- Alt paneli barmaqla yuxarı / aşağı çəkmək ---------------- */
 function sheetMode(m) {
   const sh = $("sheet"); sh.style.height = ""; sh.style.transition = "";
   sh.classList.toggle("mini", m === "mini"); requestAnimationFrame(placeLocate);
@@ -1896,6 +1873,7 @@ function onStatus(a, b) {
   if (navigator.vibrate) navigator.vibrate([120, 60, 120]);
   const msg = { accepted: "🚕 Sürücü tapıldı!", arrived: "📍 Sürücü sizi gözləyir", ongoing: "🛣 Səfər başladı. Xoş yol!", completed: "✅ Çatdınız", cancelled: S.ride && S.ride.cancelledBy === "driver" ? "Sürücü sifarişi ləğv etdi" : "Sifariş ləğv olundu", no_driver: "Yaxınlıqda boş sürücü tapılmadı" }[b];
   if (msg) { toast(msg, 3500); sysNotify(msg); }
+  if (b === "accepted") chime("found"); else if (b === "arrived") chime("arrived"); else if (b === "completed") chime("done");
 }
 /* Tətbiq arxa fondadırsa — telefon bildirişi */
 function sysNotify(msg) {
@@ -1946,7 +1924,7 @@ async function permFlow(force) {
 const permStateSync = {};
 function endRide() {
   if (rideUnsub) { rideUnsub(); rideUnsub = null; } if (drvUnsub) { drvUnsub(); drvUnsub = null; }
-  clearInterval(findTimer); clearInterval(tick);
+  clearInterval(findTimer); clearInterval(tick); keepAwake(false);
   S.ride = null; S.rideId = null; localStorage.removeItem("bgtRide"); localStorage.removeItem("bgtMeter");
   S.meter = null; S.etaRoute = null; S.drvPos = null; S.drvId = null; S.offWarn = false;
   if (radarMk) { radarMk.setMap(null); radarMk = null; } if (driverMk) { driverMk.setMap(null); driverMk = null; }
@@ -1958,6 +1936,7 @@ function sumLine(r) { return `<span>📏 <b>${kmTxt(r.km)}</b></span><span>💰 
 function renderRide() {
   const r = S.ride; if (!r) return;
   const st = r.status;
+  keepAwake(ACTIVE_ST.includes(st));
   if (st === "completed") { if (S.view !== "rate") rateView(); return; }
   if (st === "cancelled") { endRide(); return; }
   if (!S.route && r.pickup && r.dropoff) {
@@ -2165,10 +2144,46 @@ async function historyModal() {
     const sn = await getDocs(query(collection(db, "taxiRides"), where("uid", "==", S.me.uid), limit(60)));
     const L = sn.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0)).slice(0, 40);
     const SL = { completed: ["Tamamlandı", "ok"], cancelled: ["Ləğv edildi", "no"], searching: ["Axtarılır", ""], scheduled: ["Planlaşdırılıb", ""], accepted: ["Sürücü yolda", ""], arrived: ["Sürücü gəldi", ""], ongoing: ["Yolda", ""], no_driver: ["Sürücü tapılmadı", "no"] };
-    $("hl").innerHTML = L.length ? L.map((r) => { const s = SL[r.status] || [r.status, ""]; return `<div class="hc"><div class="r1"><span>${new Date(r.createdAtMs || 0).toLocaleString("az-AZ", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })} · ${esc(r.clsName || "")}</span><span class="st-b ${s[1]}">${s[0]}</span></div>
+    $("hl").innerHTML = L.length ? L.map((r, i) => { const s = SL[r.status] || [r.status, ""]; return `<div class="hc" data-h="${i}"><div class="r1"><span>${new Date(r.createdAtMs || 0).toLocaleString("az-AZ", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })} · ${esc(r.clsName || "")}</span><span class="st-b ${s[1]}">${s[0]}</span></div>
       <div class="r2"><i>●</i> ${esc((r.pickup && r.pickup.addr) || "")}<br><em>■</em> ${esc((r.dropoff && r.dropoff.addr) || "")}</div>
       <div class="r3"><span style="color:var(--mut)">${r.km} km${r.driver && r.driver.name ? " · " + esc(r.driver.name) : ""}</span><b>${money(r.finalPrice || r.price || 0)} ₼</b></div></div>`; }).join("") : `<div class="empty">Hələ səfəriniz yoxdur.<br>İlk səfərinizi indi sifariş edin 🚕</div>`;
+    $("hl").querySelectorAll(".hc").forEach((el) => el.onclick = () => rideDetail(L[+el.dataset.h], SL));
   } catch (e) { $("hl").innerHTML = `<div class="empty">${esc(fbErr(e))}</div>`; }
+}
+
+/* Səfər təfərrüatı: marşrut, qiymət, sürücü + "Yenidən sifariş et" */
+function rideDetail(r, SL) {
+  const st = (SL[r.status] || [r.status, ""])[0], d = r.driver || {};
+  const wf = r.waitFee || 0, total = r.finalPrice != null ? r.finalPrice : Math.round(((r.price || 0) + wf) * 10) / 10;
+  const row = (t, v) => v ? `<div class="hd-row"><span>${t}</span><b>${v}</b></div>` : "";
+  const payTxt = r.pay === "online" ? "Onlayn kart" : r.pay === "card" ? "Kart (sürücüdə)" : "Nağd";
+  const stops = (r.stops || []).map((x) => `<br><i style="color:var(--gold)">◆</i> ${esc(x.addr || "")}`).join("");
+  const canRe = r.pickup && r.dropoff;
+  modal("Səfər təfərrüatı", `<div class="hd-route"><i>●</i> ${esc((r.pickup && r.pickup.addr) || "")}${stops}<br><em>■</em> ${esc((r.dropoff && r.dropoff.addr) || "")}</div>
+    ${row("Tarix", new Date(r.createdAtMs || 0).toLocaleString("az-AZ", { day: "2-digit", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" }))}
+    ${row("Status", esc(st))}
+    ${row("Sinif", esc(r.clsName || ""))}
+    ${row("Məsafə", r.km != null ? r.km + " km" : "")}
+    ${row("Sürücü", d.name ? esc(d.name) : "")}
+    ${row("Avtomobil", [d.color, d.car, d.plate].filter(Boolean).map(esc).join(" · "))}
+    ${row("Ödəniş", payTxt)}
+    ${r.promoDiscount ? row("Promo " + esc(r.promo || ""), "−" + money(r.promoDiscount) + " ₼") : ""}
+    ${r.status === "completed" && wf ? row("Gözləmə haqqı", "+" + money(wf) + " ₼") : ""}
+    ${row(r.status === "completed" ? "Ödənilən məbləğ" : "Qiymət", money(total) + " ₼")}
+    ${r.rating ? row("Qiymətləndirmə", "⭐ " + r.rating) : ""}
+    ${canRe ? `<button class="cta" id="rdAgain">Yenidən sifariş et</button>` : ""}
+    <button class="ghost" id="rdHelp">Bu səfərlə bağlı kömək</button>`,
+  () => {
+    if ($("rdAgain")) $("rdAgain").onclick = () => {
+      if (S.ride && ACTIVE_ST.includes(S.ride.status)) { toast("Aktiv sifarişiniz var"); return; }
+      closeModal();
+      if (!S.pick) S.pick = { lat: r.pickup.lat, lng: r.pickup.lng, addr: r.pickup.addr };
+      S.drop = { lat: r.dropoff.lat, lng: r.dropoff.lng, addr: r.dropoff.addr };
+      S.stops = (r.stops || []).map((x) => ({ lat: x.lat, lng: x.lng, addr: x.addr }));
+      S.promo = null; goOptions();
+    };
+    $("rdHelp").onclick = () => open(`https://wa.me/${S.settings.whatsapp}?text=${encodeURIComponent("Salam, YouTaxi səfəri ilə bağlı sualım var. Səfər: " + new Date(r.createdAtMs || 0).toLocaleString("az-AZ") + " · " + ((r.pickup && r.pickup.addr) || "") + " → " + ((r.dropoff && r.dropoff.addr) || ""))}`, "_blank");
+  });
 }
 
 /* ---------------- Kampaniyalar (Total Admin → promoCampaigns) ---------------- */
@@ -2199,6 +2214,45 @@ async function loadSettings() {
     if (d.exists()) { const v = d.data(); S.settings = { ...S.settings, ...v, classes: DEF.classes.map((dc) => ({ ...dc, ...((Array.isArray(v.classes) && v.classes.find((c) => c.id === dc.id)) || {}) })) }; }
   } catch (e) { /* standart tariflərlə davam edir */ }
   paintRate(); renderHome();
+  if (map && S.builtMapId && mapIdNow() !== S.builtMapId) rebuildMap();   // admin Map ID yazıbsa — xəritə onunla yenidən qurulur
+}
+
+/* ---------------- v6: şəbəkə zolağı, ekranı oyaq saxlama, səs siqnalı ---------------- */
+(function netWatch() {
+  const bar = $("netBar"); let off = false, t = 0;
+  const paint = () => {
+    clearTimeout(t);
+    if (!navigator.onLine) { off = true; bar.className = "netbar on"; bar.textContent = "⚠️ İnternet yoxdur"; }
+    else if (off) { off = false; bar.className = "netbar on back"; bar.textContent = "✅ Bağlantı bərpa olundu"; t = setTimeout(() => bar.classList.remove("on"), 2200); }
+  };
+  addEventListener("offline", paint); addEventListener("online", paint); paint();
+})();
+/* Aktiv səfər zamanı ekran sönməsin — canlı izləmə və bildirişlər kəsilməsin */
+let wakeLock = null, wakeBusy = false;
+async function keepAwake(on) {
+  if (wakeBusy) return; wakeBusy = true;
+  try {
+    if (on && !wakeLock && navigator.wakeLock && !document.hidden) { wakeLock = await navigator.wakeLock.request("screen"); wakeLock.addEventListener("release", () => { wakeLock = null; }); }
+    else if (!on && wakeLock) { await wakeLock.release(); wakeLock = null; }
+  } catch (e) { wakeLock = null; }
+  wakeBusy = false;
+}
+const ACTIVE_ST = ["searching", "accepted", "arrived", "ongoing"];
+document.addEventListener("visibilitychange", () => { if (!document.hidden && S.ride && ACTIVE_ST.includes(S.ride.status)) keepAwake(true); });
+/* Qısa səs siqnalı (yalnız tətbiq açıq olanda): sürücü tapıldı / gəldi / səfər bitdi */
+let audioCtx = null;
+function chime(kind) {
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    audioCtx = audioCtx || new AC(); if (audioCtx.state === "suspended") audioCtx.resume();
+    const notes = kind === "arrived" ? [880, 1175, 1568] : kind === "done" ? [784, 988] : [660, 880];
+    notes.forEach((f, i) => {
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain(), t = audioCtx.currentTime + i * 0.16;
+      o.type = "sine"; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.16, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.24);
+      o.connect(g); g.connect(audioCtx.destination); o.start(t); o.stop(t + 0.28);
+    });
+  } catch (e) {}
 }
 
 /* ---------------- Başlanğıc ---------------- */
