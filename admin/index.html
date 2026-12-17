@@ -544,6 +544,11 @@ function pSettings() {
       <p class="mut" style="margin:6px 0">3 fərqli səfərə baxın (qısa, orta, uzun). Hər birində həmin tətbiqin göstərdiyi <b>km, dəqiqə və qiyməti</b> yazın. 2 nümunə: baza + km; 3 nümunə: baza + km + dəqiqə.</p>
       ${[1, 2, 3].map((n) => `<div class="row"><div><label>Nümunə ${n}: km</label><input id="c${n}k${i}" type="number" step="0.1"></div><div><label>dəq</label><input id="c${n}d${i}" type="number" step="1"></div><div><label>qiymət ₼</label><input id="c${n}p${i}" type="number" step="0.1"></div></div>`).join("")}
       <button class="btn" data-cal="${i}" style="margin-top:6px">🧮 Hesabla (baza, km, dəqiqə)</button></div>`; }).join("")}</div>
+  <div class="card"><h3>🧠 YouTaxi Ağıllı Tarif</h3>
+    <p class="mut">Qiymət 3 şeyə görə özü tənzimlənir: <b>pik saat</b>, <b>yağış</b> və <b>yaxın sürücülərin boş/dolu nisbəti</b>. Adi havada və sürücü bol olanda qiymət normaldır. Götürülmə nöqtəsi ətrafında boş sürücü azaldıqca əlavə əmsal qoşulur. Rəqib rejimi aktivdirsə, əlavə artım rəqibdən ucuz qalmaq şərti ilə (ən azı 0.5 ₼ aşağı) məhdudlaşır. Planlaşdırılmış səfərlərə tətbiq olunmur.</p>
+    <label style="display:flex;gap:8px;align-items:center;margin:8px 0"><input type="checkbox" id="dyOn" style="width:auto" ${s.dyn && s.dyn.on ? "checked" : ""}> Ağıllı tarif aktivdir</label>
+    <div class="row"><div><label>Baxış radiusu (km)</label><input id="dyR" type="number" step="0.5" value="${s.dyn && s.dyn.radiusKm != null ? s.dyn.radiusKm : 5}"></div><div><label>Ən az neçə sürücü olsun (az olsa əlavə yoxdur)</label><input id="dyN" type="number" step="1" value="${s.dyn && s.dyn.minDrivers != null ? s.dyn.minDrivers : 3}"></div></div>
+    <div class="row"><div><label>Boş sürücü &lt; 50% → əlavə əmsal</label><input id="dyM" type="number" step="0.05" value="${s.dyn && s.dyn.addMid != null ? s.dyn.addMid : 0.1}"></div><div><label>Boş sürücü &lt; 25% → əlavə</label><input id="dyL" type="number" step="0.05" value="${s.dyn && s.dyn.addLow != null ? s.dyn.addLow : 0.2}"></div><div><label>Boş sürücü yoxdur → əlavə</label><input id="dyZ" type="number" step="0.05" value="${s.dyn && s.dyn.addNone != null ? s.dyn.addNone : 0.3}"></div><div><label>Ümumi əmsal həddi (maks.)</label><input id="dyX" type="number" step="0.05" value="${s.dyn && s.dyn.maxFactor != null ? s.dyn.maxFactor : 1.6}"></div></div></div>
   <div class="card"><h3>👮 Adminlər</h3><p class="mut">Admin əlavə etmək: Firebase Console → Firestore → <b>admins</b> kolleksiyası → sənəd ID = istifadəçinin UID-i, sahə <code>active: true</code>. Go Route admin paneli ilə eyni siyahıdır.</p></div>`;
 }
 document.addEventListener("click", (e) => {
@@ -582,6 +587,7 @@ document.addEventListener("click", async (e) => {
   const v = {}; document.querySelectorAll("[data-k]").forEach((i) => { v[i.dataset.k] = i.dataset.str || i.tagName === "SELECT" ? i.value : +i.value; });
   v.cardPayments = $("sCard").checked;
   v.cmp = { on: $("cmOn").checked, undercut: +$("cmU").value || 0, floor: +$("cmF").value || 0, refs: ["Yango", "Bolt", "Uber"].map((n, i) => ({ name: n, base: +$("cb" + i).value || 0, perKm: +$("ck" + i).value || 0, perMin: +$("cd" + i).value || 0, min: +$("cm" + i).value || 0, surge: $("cs" + i).checked })) };
+  v.dyn = { on: $("dyOn").checked, radiusKm: +$("dyR").value || 5, minDrivers: +$("dyN").value || 3, addMid: +$("dyM").value || 0, addLow: +$("dyL").value || 0, addNone: +$("dyZ").value || 0, maxFactor: +$("dyX").value || 1.6 };
   const prev = A.settings.classes || [];
   v.classes = DEF_SET.classes.map((c) => ({ ...((prev.find((x) => x.id === c.id)) || {}), id: c.id, rate: +document.querySelector(`[data-cls="${c.id}"]`).value || c.rate }));
   try { await setDoc(doc(db, "settings", "taxi"), { ...v, updatedAtMs: Date.now(), updatedBy: A.me.email || "" }, { merge: true }); toast("Parametrlər yadda saxlandı ✅"); } catch (er) { toast(err(er)); }

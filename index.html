@@ -705,6 +705,8 @@ const DEF = {
     { id: "yuk", name: "Yük daşıma", rate: 2, seats: 2, desc: "Yük və əşya daşınması", e: "🚚", color: "#E4E7EA" },
     { id: "pet", name: "Ev heyvanı", rate: 3, seats: 3, desc: "Heyvanla rahat səfər", e: "🐾", color: "#2F4C70" }
   ],
+  /* YouTaxi Ağıllı Tarif: yaxın sürücülərin boş/dolu nisbətinə görə əlavə əmsal (pik/yağış əmsalının üstünə). Admin açana qədər söndürülüdür. */
+  dyn: { on: false, radiusKm: 5, minDrivers: 3, addMid: 0.1, addLow: 0.2, addNone: 0.3, maxFactor: 1.6 },
   whatsapp: "994702484852"
 };
 const BAKU = { lat: 40.4093, lng: 49.8671 };
@@ -893,21 +895,33 @@ function cmpQuote(cls, km, r) {
   const low = Math.round(lo.v * 10) / 10, target = Math.round(Math.max((+c.floor || 0) * ratio, lo.v - (+c.undercut || 0)) * 10) / 10;
   return { name: lo.name, low, target: Math.min(target, low) };
 }
+/* Ağıllı tarif: götürülmə nöqtəsi ətrafında (radiusKm) onlayn sürücülərin neçəsi boşdur?
+   Boş sürücü azaldıqca (tələbat artdıqca) əlavə əmsal; yeterli sürücü yoxdursa (nümunə azdır) əlavə yoxdur. Planlaşdırılmış səfərdə tətbiq olunmur. */
+function dynAdd(at) {
+  const d = S.settings.dyn; if (!d || !d.on || at) return { add: 0 };
+  const ref = S.pick || S.pos; if (!ref || !S.allDrv) return { add: 0 };
+  const near = S.allDrv.filter((x) => hav(ref, x.p) <= (+d.radiusKm || 5)), tot = near.length, free = near.filter((x) => !x.busy).length;
+  if (tot < (+d.minDrivers || 3)) return { add: 0, tot, free };
+  const ratio = free / tot; let add = 0;
+  if (free === 0) add = +d.addNone || 0; else if (ratio < 0.25) add = +d.addLow || 0; else if (ratio < 0.5) add = +d.addMid || 0;
+  return { add: Math.max(0, add), tot, free, ratio };
+}
 function priceFor(cls, km, at) {
-  const st = S.settings, r = rateNow(at), base = +cls.rate || 2;
-  const perKm = Math.round(base * r.factor * 100) / 100, kmN = Math.max(km, +st.minKm || 0);
+  const st = S.settings, r = rateNow(at), base = +cls.rate || 2, dy = dynAdd(at);
+  const fct = dy.add > 0 ? Math.max(r.factor, Math.min(+(st.dyn && st.dyn.maxFactor) || 1.6, r.factor + dy.add)) : r.factor;
+  const perKm = Math.round(base * fct * 100) / 100, kmN = Math.max(km, +st.minKm || 0);
   const full = Math.round(Math.max(kmN * perKm, +st.minFare || 0) * 10) / 10;
   let pct = Math.min(100, Math.max(0, +st.discountPct || 0));
   let after = Math.round(full * (100 - pct) / 100 * 10) / 10, fullC = full, cmpInfo = null;
   /* Rəqib rejimi: qiymət = rəqiblərin ən ucuzu − fərq (Yango/Bolt/Uber düsturları admin paneldə) */
   const cq = cmpQuote(cls, km, r);
-  if (cq) { fullC = cq.low; after = cq.target; pct = fullC > 0 ? Math.max(0, Math.round((fullC - after) / fullC * 100)) : 0; cmpInfo = cq; }
+  if (cq) { fullC = cq.low; after = cq.target; if (dy.add > 0) after = Math.min(Math.round(cq.target * (1 + dy.add) * 10) / 10, Math.max(cq.target, Math.round((cq.low - 0.5) * 10) / 10)); pct = fullC > 0 ? Math.max(0, Math.round((fullC - after) / fullC * 100)) : 0; cmpInfo = cq; }
   const extra = extraFor(cls), disc = Math.round((fullC - after) * 10) / 10, baseP = Math.round((after + extra) * 10) / 10;
   /* Promo kod (kampaniya, pulsuz gediş): endirimli qiymətdən çıxılır. Sürücü tam məbləği alır — fərqi şirkət ödəyir (promoDiscount). */
   let promoDisc = 0;
   if (S.promo && (!S.promo.cls || !S.promo.cls.length || S.promo.cls.includes(cls.id))) { promoDisc = baseP * (S.promo.percent || 0) / 100; if (S.promo.maxAzn) promoDisc = Math.min(promoDisc, S.promo.maxAzn); promoDisc = Math.round(Math.min(baseP, promoDisc) * 10) / 10; }
   return { full: fullC, cmp: cmpInfo, price: Math.round((baseP - promoDisc) * 10) / 10, base: baseP, promoDisc, fullTotal: Math.round((fullC + extra) * 10) / 10, disc, extra, pct,
-    rate: { type: r.type, perKm, perKmDisc: Math.round(perKm * (100 - pct)) / 100 }, surge: r.factor, parts: { kmN, perKm, base } };
+    rate: { type: r.type, perKm, perKmDisc: Math.round(perKm * (100 - pct)) / 100 }, surge: fct, dyn: dy.add, parts: { kmN, perKm, base } };
 }
 function paintRate() {
   const r = rateNow(); const c = $("rateChip");
@@ -1337,9 +1351,11 @@ function loadNearby() {
   if (nearUnsub) return;
   try {
     nearUnsub = onSnapshot(query(collection(db, "taxiDrivers"), where("online", "==", true), limit(60)), (snap) => {
-      const seen = new Set(); S.nearby = [];
+      const seen = new Set(); S.nearby = []; S.allDrv = [];
       snap.forEach((d) => {
-        const v = d.data(); if (typeof v.lat !== "number" || typeof v.lng !== "number" || v.busy === true) return;
+        const v = d.data(); if (typeof v.lat !== "number" || typeof v.lng !== "number") return;
+        S.allDrv.push({ p: { lat: v.lat, lng: v.lng }, busy: v.busy === true });   // Ağıllı tarif üçün boş/dolu sayı
+        if (v.busy === true) return;
         const p = { lat: v.lat, lng: v.lng }; if (S.pos && hav(S.pos, p) > 8) return;
         seen.add(d.id); S.nearby.push({ p, cls: v.cls || "eko" });
         let m = S.drivers.get(d.id);
@@ -1437,7 +1453,8 @@ function renderOpts(fresh) {
   const r = rateNow(S.when ? new Date(S.when) : null);
   const pill = r.type === "std" ? `<span class="pill lock" id="lockPill">🔒 Qiymət sabitdir</span>` : `<span class="pill ${r.type}">${r.type === "rain" ? "🌧 Yağış tarifi" : "⚡ Pik saat tarifi"}</span>`;
   $("abSum").innerHTML = `<div class="ab"><i class="a"></i><span>${esc(S.pick.addr)}</span></div>${S.stops.filter(Boolean).map((x) => `<div class="ab"><i class="s"></i><span>${esc(x.addr)}</span></div>`).join("")}<div class="ab"><i class="b"></i><span>${esc(S.drop.addr)}</span></div>`;
-  $("tripSum").innerHTML = `<span>📏 <b>${kmTxt(S.route.bill != null ? S.route.bill : S.route.km)}</b></span><span>⏱ <b>${fmtMin(S.route.min)}</b></span>${pill}`;
+  const dyP = S.when ? 0 : dynAdd(null).add;
+  $("tripSum").innerHTML = `<span>📏 <b>${kmTxt(S.route.bill != null ? S.route.bill : S.route.km)}</b></span><span>⏱ <b>${fmtMin(S.route.min)}</b></span>${pill}${dyP > 0 ? `<span class="pill peak">🚦 Yüksək tələbat</span>` : ""}`;
   $("clsList").innerHTML = S.settings.classes.map((c) => {
     const p = priceFor(c, S.route.bill != null ? S.route.bill : S.route.km, S.when ? new Date(S.when) : null);
     const eta = nearestEta(c.id);
@@ -1463,7 +1480,7 @@ function renderOpts(fresh) {
 function priceInfo(cls, p) {
   const st = S.settings, P = p.parts;
   const row = (t, v, sub) => `<div class="pir"><span>${t}${sub ? `<small>${sub}</small>` : ""}</span><b>${money(v)} ₼</b></div>`;
-  const surge = p.surge !== 1 ? ` (${p.rate.type === "rain" ? "yağış" : "pik saat"} ×${p.surge})` : "";
+  const surge = p.surge !== 1 ? ` (${p.rate.type === "rain" ? "yağış" : p.rate.type === "peak" ? "pik saat" : "yüksək tələbat"}${p.dyn > 0 && p.rate.type !== "std" ? " + yüksək tələbat" : ""} ×${Math.round(p.surge * 100) / 100})` : "";
   modal("Qiymət necə hesablanır", `<div class="pi">
     ${p.cmp ? row("Bazar qiyməti (" + esc(p.cmp.name) + ")", p.full, `${P.kmN} km · təxmini`) : row("Məsafə", p.full, `${P.kmN} km × ${money(P.perKm)} ₼${surge}`)}
     ${p.disc ? row(p.cmp ? "YouTaxi endirimi" : "Endirim −" + p.pct + "%", -p.disc) : ""}
@@ -1839,7 +1856,7 @@ $("orderBtn").onclick = async () => {
     km: S.route.bill != null ? S.route.bill : S.route.km, kmRoad: S.route.km, min: S.route.min, kmExact: S.route.meters || Math.round(S.route.km * 1000), kmAir: S.route.air != null ? S.route.air : null,
     route: { meters: S.route.meters || 0, sec: S.route.sec || 0, enc: S.route.enc || "", src: S.route.src || "", pref: S.settings.routePref || "balanced" },
     cls: cls.id, clsName: cls.name, clsRate: cls.rate,
-    rateType: p.rate.type, perKm: p.rate.perKm, priceFull: p.fullTotal, extraFee: p.extra, discountPct: p.pct, discount: p.disc, price: p.price, priceBase: p.base, promo: S.promo ? S.promo.code : "", promoDiscount: p.promoDisc || 0, campaignId: S.promo ? S.promo.campaignId || "" : "", payCardId: S.pay === "online" ? S.payCard : "", payStatus: S.pay === "online" ? "pending" : "",
+    rateType: p.rate.type, dynAdd: p.dyn || 0, perKm: p.rate.perKm, priceFull: p.fullTotal, extraFee: p.extra, discountPct: p.pct, discount: p.disc, price: p.price, priceBase: p.base, promo: S.promo ? S.promo.code : "", promoDiscount: p.promoDisc || 0, campaignId: S.promo ? S.promo.campaignId || "" : "", payCardId: S.pay === "online" ? S.payCard : "", payStatus: S.pay === "online" ? "pending" : "",
     pay: S.pay, note: S.note, prefs: S.prefs.slice(), prefsText: S.prefs.map((id) => (PREFS.find((x) => x[0] === id) || [, , id])[2]).join(", "), scheduledAt: S.when || null, status: S.when ? "scheduled" : "searching",
     createdAt: serverTimestamp(), createdAtMs: Date.now(), app: "taksi", platform: /android/i.test(navigator.userAgent) ? "android" : /iphone|ipad/i.test(navigator.userAgent) ? "ios" : "web"
   };
@@ -2264,7 +2281,7 @@ function chime(kind) {
 /* ---------------- Başlanğıc ---------------- */
 paintRate(); renderHome(); paintMe(); show("home");
 initMap().then(() => { if (S.pos) panTo(S.pos, 17); });
-permFlow(); loadSettings(); watchCampaigns();
+permFlow(); loadSettings(); watchCampaigns(); loadNearby();   // sürücü sayı GPS-dən asılı olmadan yüklənsin (Ağıllı tarif üçün)
 setInterval(() => { if (!document.hidden && (S.view === "home" || S.view === "opts")) loadSettings(); }, 120000);   // admin dəyişikliyi 2 dəqiqəyə gəlsin
 /* Bankdan qayıdış */
 (() => { const q = new URLSearchParams(location.search); if (q.get("pay")) { setTimeout(() => toast(q.get("pay") === "ok" ? "✅ Kart uğurla əlavə olundu" : "❌ Kart əlavə olunmadı", 4500), 1500); history.replaceState(null, "", location.pathname); } })();
