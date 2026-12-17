@@ -535,30 +535,39 @@ function pSettings() {
     <div class="row"><div><label>Ən ucuz rəqibdən nə qədər ucuz (₼)</label><input id="cmU" type="number" step="0.1" value="${s.cmp && s.cmp.undercut != null ? s.cmp.undercut : 1}"></div><div><label>Minimum qiymət — bundan aşağı düşməsin (₼)</label><input id="cmF" type="number" step="0.1" value="${s.cmp && s.cmp.floor != null ? s.cmp.floor : 3}"></div></div>
     <div style="border:1px solid #FFC20E55;border-radius:14px;padding:12px;margin:12px 0"><b>⚡ Canlı əmsal — rəqiblərdə qiymət qalxanda</b>
       <p class="mut" style="margin:6px 0">Bolt/Yango/Uber-də qiymət birdən qalxıbsa (məs. 10 → 15 ₼), bir dəfə real qiymət yazın. Sistem əmsalı hesablayır və seçdiyiniz müddət ərzində bütün sifarişlərdə tətbiq edir, vaxt bitəndə özü söndürür. ${s.cmp && s.cmp.live && s.cmp.live.untilMs > Date.now() ? `<br><b style="color:#FFC20E">İndi aktiv: ×${esc(String(s.cmp.live.mult))} · ${new Date(s.cmp.live.untilMs).toLocaleTimeString("az-AZ", { hour: "2-digit", minute: "2-digit" })}-dək</b>` : ""}</p>
-      <div class="row"><div><label>Rəqib</label><select id="lvR"><option value="0">Yango</option><option value="1">Bolt</option><option value="2">Uber</option></select></div><div><label>Marşrut km</label><input id="lvK" type="number" step="0.1"></div><div><label>Həmin rəqibdə indi qiymət ₼</label><input id="lvP" type="number" step="0.1"></div></div>
+      <div class="row"><div><label>Rəqib</label><select id="lvR"><option value="0">Yango</option><option value="1">Bolt</option><option value="2">Uber</option></select></div><div><label>Marşrut km</label><input id="lvK" type="number" step="0.1"></div><div><label>dəq</label><input id="lvD" type="number" step="1"></div><div><label>Həmin rəqibdə indi qiymət ₼</label><input id="lvP" type="number" step="0.1"></div></div>
       <div class="row"><div><label>Əmsal (avtomatik)</label><input id="lvM" type="number" step="0.05" placeholder="məs. 1.5"></div><div><label>Neçə dəqiqə</label><input id="lvT" type="number" step="5" value="60"></div></div>
       <button class="btn" id="lvCalc" style="margin-top:6px">🧮 Əmsalı hesabla</button> <button class="btn" id="lvOn" style="margin-top:6px">✅ Tətbiq et</button> <button class="btn" id="lvOff" style="margin-top:6px">⛔ Söndür (normal qiymət)</button></div>
     ${["Yango", "Bolt", "Uber"].map((n, i) => { const r = ((s.cmp && s.cmp.refs) || []).find((x) => x.name === n) || {}; return `<div style="border-top:1px solid #ffffff14;margin-top:12px;padding-top:10px"><b>${n}</b>
-      <div class="row"><div><label>Baza (₼)</label><input id="cb${i}" type="number" step="0.05" value="${r.base != null ? r.base : ""}"></div><div><label>1 km (₼)</label><input id="ck${i}" type="number" step="0.01" value="${r.perKm != null ? r.perKm : ""}"></div><div><label>Minimum (₼)</label><input id="cm${i}" type="number" step="0.1" value="${r.min != null ? r.min : ""}"></div></div>
+      <div class="row"><div><label>Baza (₼)</label><input id="cb${i}" type="number" step="0.05" value="${r.base != null ? r.base : ""}"></div><div><label>1 km (₼)</label><input id="ck${i}" type="number" step="0.01" value="${r.perKm != null ? r.perKm : ""}"></div><div><label>1 dəq (₼)</label><input id="cd${i}" type="number" step="0.01" value="${r.perMin != null ? r.perMin : ""}"></div><div><label>Minimum (₼)</label><input id="cm${i}" type="number" step="0.1" value="${r.min != null ? r.min : ""}"></div></div>
       <label style="display:flex;gap:8px;align-items:center;margin:6px 0"><input type="checkbox" id="cs${i}" style="width:auto" ${r.surge === false ? "" : "checked"}> Pik/yağış əmsalı bu rəqibə də tətbiq olunsun</label>
-      <div class="row"><div><label>Nümunə 1: km</label><input id="c1k${i}" type="number" step="0.1"></div><div><label>qiymət ₼</label><input id="c1p${i}" type="number" step="0.1"></div><div><label>Nümunə 2: km</label><input id="c2k${i}" type="number" step="0.1"></div><div><label>qiymət ₼</label><input id="c2p${i}" type="number" step="0.1"></div></div>
-      <button class="btn" data-cal="${i}" style="margin-top:6px">🧮 Hesabla (baza və 1 km)</button></div>`; }).join("")}</div>
+      <p class="mut" style="margin:6px 0">3 fərqli səfərə baxın (qısa, orta, uzun). Hər birində həmin tətbiqin göstərdiyi <b>km, dəqiqə və qiyməti</b> yazın. 2 nümunə: baza + km; 3 nümunə: baza + km + dəqiqə.</p>
+      ${[1, 2, 3].map((n) => `<div class="row"><div><label>Nümunə ${n}: km</label><input id="c${n}k${i}" type="number" step="0.1"></div><div><label>dəq</label><input id="c${n}d${i}" type="number" step="1"></div><div><label>qiymət ₼</label><input id="c${n}p${i}" type="number" step="0.1"></div></div>`).join("")}
+      <button class="btn" data-cal="${i}" style="margin-top:6px">🧮 Hesabla (baza, km, dəqiqə)</button></div>`; }).join("")}</div>
   <div class="card"><h3>👮 Adminlər</h3><p class="mut">Admin əlavə etmək: Firebase Console → Firestore → <b>admins</b> kolleksiyası → sənəd ID = istifadəçinin UID-i, sahə <code>active: true</code>. Go Route admin paneli ilə eyni siyahıdır.</p></div>`;
 }
 document.addEventListener("click", (e) => {
   const i = e.target.dataset && e.target.dataset.cal; if (i == null) return;
-  const k1 = +$("c1k" + i).value, p1 = +$("c1p" + i).value, k2 = +$("c2k" + i).value, p2 = +$("c2p" + i).value;
-  if (!(k1 > 0 && k2 > 0 && p1 > 0 && p2 > 0) || k1 === k2) { toast("İki fərqli məsafə və qiymət yazın"); return; }
-  const pk = (p2 - p1) / (k2 - k1), base = p1 - pk * k1;
-  if (pk <= 0) { toast("Uzaq məsafənin qiyməti daha yüksək olmalıdır"); return; }
-  $("ck" + i).value = pk.toFixed(2); $("cb" + i).value = Math.max(0, base).toFixed(2); toast("Hesablandı — indi 💾 Yadda saxla");
+  const S3 = [1, 2, 3].map((n) => ({ k: +$("c" + n + "k" + i).value, d: +$("c" + n + "d" + i).value, p: +$("c" + n + "p" + i).value })).filter((x) => x.k > 0 && x.p > 0);
+  const det3 = (m) => m[0][0] * (m[1][1] * m[2][2] - m[1][2] * m[2][1]) - m[0][1] * (m[1][0] * m[2][2] - m[1][2] * m[2][0]) + m[0][2] * (m[1][0] * m[2][1] - m[1][1] * m[2][0]);
+  let base, pk, pm = 0;
+  if (S3.length >= 3 && S3.slice(0, 3).every((x) => x.d > 0)) {
+    const A3 = S3.slice(0, 3).map((x) => [1, x.k, x.d]), P = S3.slice(0, 3).map((x) => x.p), D = det3(A3);
+    if (Math.abs(D) < 1e-6) { toast("Nümunələr bir-birinə çox oxşayır — fərqli km və dəqiqələr seçin"); return; }
+    const col = (j) => det3(A3.map((r, ri) => r.map((v, ci) => (ci === j ? P[ri] : v))));
+    base = col(0) / D; pk = col(1) / D; pm = col(2) / D;
+  } else if (S3.length >= 2 && S3[0].k !== S3[1].k) { pk = (S3[1].p - S3[0].p) / (S3[1].k - S3[0].k); base = S3[0].p - pk * S3[0].k; }
+  else { toast("Ən azı 2 fərqli səfərin km və qiymətini yazın"); return; }
+  if (pk <= 0) { toast("Uzaq səfərin qiyməti daha yüksək olmalıdır (km üzrə)"); return; }
+  if (pm < 0) { pm = 0; }
+  $("ck" + i).value = pk.toFixed(2); $("cd" + i).value = pm.toFixed(2); $("cb" + i).value = Math.max(0, base).toFixed(2); toast("Hesablandı — indi 💾 Yadda saxla");
 });
 /* Canlı əmsal: bir real rəqib qiymətindən əmsal çıxarır, vaxtlı tətbiq edir */
 document.addEventListener("click", async (e) => {
   const id = e.target.id;
   if (id === "lvCalc") {
     const i = +$("lvR").value, k = +$("lvK").value, p = +$("lvP").value;
-    const base = (+$("cb" + i).value || 0) + (+$("ck" + i).value || 0) * Math.max(k, 1), mn = +$("cm" + i).value || 0, norm = Math.max(mn, base);
+    const base = (+$("cb" + i).value || 0) + (+$("ck" + i).value || 0) * Math.max(k, 1) + (+$("cd" + i).value || 0) * (+$("lvD").value || 0), mn = +$("cm" + i).value || 0, norm = Math.max(mn, base);
     if (!(k > 0 && p > 0) || !(norm > 0)) { toast("Əvvəlcə həmin rəqibin baza və 1 km qiymətini daxil edin, sonra km və qiyməti yazın"); return; }
     $("lvM").value = Math.min(3, Math.max(0.5, p / norm)).toFixed(2); toast("Əmsal hesablandı — ✅ Tətbiq et");
   }
@@ -572,7 +581,7 @@ document.addEventListener("click", async (e) => {
   if (e.target.id !== "sSave") return;
   const v = {}; document.querySelectorAll("[data-k]").forEach((i) => { v[i.dataset.k] = i.dataset.str || i.tagName === "SELECT" ? i.value : +i.value; });
   v.cardPayments = $("sCard").checked;
-  v.cmp = { on: $("cmOn").checked, undercut: +$("cmU").value || 0, floor: +$("cmF").value || 0, refs: ["Yango", "Bolt", "Uber"].map((n, i) => ({ name: n, base: +$("cb" + i).value || 0, perKm: +$("ck" + i).value || 0, min: +$("cm" + i).value || 0, surge: $("cs" + i).checked })) };
+  v.cmp = { on: $("cmOn").checked, undercut: +$("cmU").value || 0, floor: +$("cmF").value || 0, refs: ["Yango", "Bolt", "Uber"].map((n, i) => ({ name: n, base: +$("cb" + i).value || 0, perKm: +$("ck" + i).value || 0, perMin: +$("cd" + i).value || 0, min: +$("cm" + i).value || 0, surge: $("cs" + i).checked })) };
   const prev = A.settings.classes || [];
   v.classes = DEF_SET.classes.map((c) => ({ ...((prev.find((x) => x.id === c.id)) || {}), id: c.id, rate: +document.querySelector(`[data-cls="${c.id}"]`).value || c.rate }));
   try { await setDoc(doc(db, "settings", "taxi"), { ...v, updatedAtMs: Date.now(), updatedBy: A.me.email || "" }, { merge: true }); toast("Parametrlər yadda saxlandı ✅"); } catch (er) { toast(err(er)); }

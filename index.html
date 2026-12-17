@@ -882,10 +882,13 @@ function cmpQuote(cls, km, r) {
   const c = S.settings.cmp; if (!c || !c.on) return null;
   const refs = (c.refs || []).filter((x) => +x.perKm > 0 || +x.base > 0); if (!refs.length) return null;
   const eko = (S.settings.classes || []).find((k) => k.id === "eko"), ratio = (+cls.rate || 2) / ((eko && +eko.rate) || 2);
-  const kmN = Math.max(km, +S.settings.minKm || 0);
+  /* Rəqiblər qiyməti YOL məsafəsi (km) + səfər vaxtı (dəq) ilə hesablayır: baza + km×tarif + dəq×tarif, minimumdan aşağı olmaz, sonra pik/yağış əmsalı.
+     Bizim hesablanan km (düz xətt − 200 m) rəqib qiymətini az göstərərdi — ona görə rəqib üçün real marşrutun km və dəqiqəsi götürülür. */
+  const roadKm = S.route && S.route.km > 0 ? S.route.km : km, tripMin = S.route && S.route.min > 0 ? S.route.min : 0;
+  const kmN = Math.max(roadKm, +S.settings.minKm || 0);
   /* Canlı əmsal (admin: "rəqiblərdə qiymət indi neçə dəfə bahadır"): vaxtı bitənə qədər pik/yağış əmsalının yerinə işləyir */
   const lv = c.live && +c.live.mult > 0 && +c.live.untilMs > Date.now() ? Math.min(3, Math.max(0.5, +c.live.mult)) : 0;
-  const est = refs.map((x) => { let v = Math.max(+x.min || 0, (+x.base || 0) + (+x.perKm || 0) * kmN); if (x.surge !== false) v *= (lv || r.factor); return { name: x.name, v: v * ratio }; });
+  const est = refs.map((x) => { let v = Math.max(+x.min || 0, (+x.base || 0) + (+x.perKm || 0) * kmN + (+x.perMin || 0) * tripMin); if (x.surge !== false) v *= (lv || r.factor); return { name: x.name, v: v * ratio }; });
   const lo = est.reduce((a, b) => (b.v < a.v ? b : a));
   const low = Math.round(lo.v * 10) / 10, target = Math.round(Math.max((+c.floor || 0) * ratio, lo.v - (+c.undercut || 0)) * 10) / 10;
   return { name: lo.name, low, target: Math.min(target, low) };
