@@ -533,6 +533,11 @@ function pSettings() {
     <p class="mut">Aktiv olanda müştəriyə göstərilən qiymət = <b>rəqiblərin ən ucuzu − fərq</b> olur (məs. Yango 7.9, Bolt 9.4, Uber 10 → sizdə 6.9). Rəqib qiyməti real vaxtda oxunmur (bu tətbiqlərin açıq API-si yoxdur) — hər birinin düsturunu bir dəfə daxil edirsiniz: <b>baza + 1 km qiyməti</b>. Düsturu tapmaq üçün həmin tətbiqdə iki fərqli məsafəyə qiymətə baxıb aşağıdakı "Hesabla" xanalarına yazın; vaxtaşırı yeniləyin.</p>
     <label style="display:flex;gap:8px;align-items:center;margin:8px 0"><input type="checkbox" id="cmOn" style="width:auto" ${s.cmp && s.cmp.on ? "checked" : ""}> Rəqiblərdən ucuz qiymət rejimi aktivdir</label>
     <div class="row"><div><label>Ən ucuz rəqibdən nə qədər ucuz (₼)</label><input id="cmU" type="number" step="0.1" value="${s.cmp && s.cmp.undercut != null ? s.cmp.undercut : 1}"></div><div><label>Minimum qiymət — bundan aşağı düşməsin (₼)</label><input id="cmF" type="number" step="0.1" value="${s.cmp && s.cmp.floor != null ? s.cmp.floor : 3}"></div></div>
+    <div style="border:1px solid #FFC20E55;border-radius:14px;padding:12px;margin:12px 0"><b>⚡ Canlı əmsal — rəqiblərdə qiymət qalxanda</b>
+      <p class="mut" style="margin:6px 0">Bolt/Yango/Uber-də qiymət birdən qalxıbsa (məs. 10 → 15 ₼), bir dəfə real qiymət yazın. Sistem əmsalı hesablayır və seçdiyiniz müddət ərzində bütün sifarişlərdə tətbiq edir, vaxt bitəndə özü söndürür. ${s.cmp && s.cmp.live && s.cmp.live.untilMs > Date.now() ? `<br><b style="color:#FFC20E">İndi aktiv: ×${esc(String(s.cmp.live.mult))} · ${new Date(s.cmp.live.untilMs).toLocaleTimeString("az-AZ", { hour: "2-digit", minute: "2-digit" })}-dək</b>` : ""}</p>
+      <div class="row"><div><label>Rəqib</label><select id="lvR"><option value="0">Yango</option><option value="1">Bolt</option><option value="2">Uber</option></select></div><div><label>Marşrut km</label><input id="lvK" type="number" step="0.1"></div><div><label>Həmin rəqibdə indi qiymət ₼</label><input id="lvP" type="number" step="0.1"></div></div>
+      <div class="row"><div><label>Əmsal (avtomatik)</label><input id="lvM" type="number" step="0.05" placeholder="məs. 1.5"></div><div><label>Neçə dəqiqə</label><input id="lvT" type="number" step="5" value="60"></div></div>
+      <button class="btn" id="lvCalc" style="margin-top:6px">🧮 Əmsalı hesabla</button> <button class="btn" id="lvOn" style="margin-top:6px">✅ Tətbiq et</button> <button class="btn" id="lvOff" style="margin-top:6px">⛔ Söndür (normal qiymət)</button></div>
     ${["Yango", "Bolt", "Uber"].map((n, i) => { const r = ((s.cmp && s.cmp.refs) || []).find((x) => x.name === n) || {}; return `<div style="border-top:1px solid #ffffff14;margin-top:12px;padding-top:10px"><b>${n}</b>
       <div class="row"><div><label>Baza (₼)</label><input id="cb${i}" type="number" step="0.05" value="${r.base != null ? r.base : ""}"></div><div><label>1 km (₼)</label><input id="ck${i}" type="number" step="0.01" value="${r.perKm != null ? r.perKm : ""}"></div><div><label>Minimum (₼)</label><input id="cm${i}" type="number" step="0.1" value="${r.min != null ? r.min : ""}"></div></div>
       <label style="display:flex;gap:8px;align-items:center;margin:6px 0"><input type="checkbox" id="cs${i}" style="width:auto" ${r.surge === false ? "" : "checked"}> Pik/yağış əmsalı bu rəqibə də tətbiq olunsun</label>
@@ -547,6 +552,21 @@ document.addEventListener("click", (e) => {
   const pk = (p2 - p1) / (k2 - k1), base = p1 - pk * k1;
   if (pk <= 0) { toast("Uzaq məsafənin qiyməti daha yüksək olmalıdır"); return; }
   $("ck" + i).value = pk.toFixed(2); $("cb" + i).value = Math.max(0, base).toFixed(2); toast("Hesablandı — indi 💾 Yadda saxla");
+});
+/* Canlı əmsal: bir real rəqib qiymətindən əmsal çıxarır, vaxtlı tətbiq edir */
+document.addEventListener("click", async (e) => {
+  const id = e.target.id;
+  if (id === "lvCalc") {
+    const i = +$("lvR").value, k = +$("lvK").value, p = +$("lvP").value;
+    const base = (+$("cb" + i).value || 0) + (+$("ck" + i).value || 0) * Math.max(k, 1), mn = +$("cm" + i).value || 0, norm = Math.max(mn, base);
+    if (!(k > 0 && p > 0) || !(norm > 0)) { toast("Əvvəlcə həmin rəqibin baza və 1 km qiymətini daxil edin, sonra km və qiyməti yazın"); return; }
+    $("lvM").value = Math.min(3, Math.max(0.5, p / norm)).toFixed(2); toast("Əmsal hesablandı — ✅ Tətbiq et");
+  }
+  if (id === "lvOn") {
+    const m = +$("lvM").value, t = +$("lvT").value || 60; if (!(m > 0)) { toast("Əmsalı yazın və ya hesablayın"); return; }
+    try { await setDoc(doc(db, "settings", "taxi"), { cmp: { live: { mult: Math.min(3, Math.max(0.5, m)), untilMs: Date.now() + t * 60000, setBy: A.me.email || "" } } }, { merge: true }); toast("Canlı əmsal tətbiq olundu (≤2 dəq ərzində tətbiqlərdə)"); } catch (er) { toast(err(er)); }
+  }
+  if (id === "lvOff") { try { await setDoc(doc(db, "settings", "taxi"), { cmp: { live: { mult: 0, untilMs: 0 } } }, { merge: true }); toast("Söndürüldü"); } catch (er) { toast(err(er)); } }
 });
 document.addEventListener("click", async (e) => {
   if (e.target.id !== "sSave") return;

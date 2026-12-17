@@ -883,7 +883,9 @@ function cmpQuote(cls, km, r) {
   const refs = (c.refs || []).filter((x) => +x.perKm > 0 || +x.base > 0); if (!refs.length) return null;
   const eko = (S.settings.classes || []).find((k) => k.id === "eko"), ratio = (+cls.rate || 2) / ((eko && +eko.rate) || 2);
   const kmN = Math.max(km, +S.settings.minKm || 0);
-  const est = refs.map((x) => { let v = Math.max(+x.min || 0, (+x.base || 0) + (+x.perKm || 0) * kmN); if (x.surge !== false) v *= r.factor; return { name: x.name, v: v * ratio }; });
+  /* Canlı əmsal (admin: "rəqiblərdə qiymət indi neçə dəfə bahadır"): vaxtı bitənə qədər pik/yağış əmsalının yerinə işləyir */
+  const lv = c.live && +c.live.mult > 0 && +c.live.untilMs > Date.now() ? Math.min(3, Math.max(0.5, +c.live.mult)) : 0;
+  const est = refs.map((x) => { let v = Math.max(+x.min || 0, (+x.base || 0) + (+x.perKm || 0) * kmN); if (x.surge !== false) v *= (lv || r.factor); return { name: x.name, v: v * ratio }; });
   const lo = est.reduce((a, b) => (b.v < a.v ? b : a));
   const low = Math.round(lo.v * 10) / 10, target = Math.round(Math.max((+c.floor || 0) * ratio, lo.v - (+c.undercut || 0)) * 10) / 10;
   return { name: lo.name, low, target: Math.min(target, low) };
@@ -1484,6 +1486,7 @@ setInterval(() => {
 /* Kilid bitəndə: hava + marşrut yenidən hesablanır. Səssiz rejim — alınmasa köhnə qiymət qalır, ekran pozulmur */
 async function refreshQuote() {
   S.lockUntil = Date.now() + 5 * 60000;
+  await loadSettings();   // admin canlı əmsalı dəyişibsə, yeni qiymətə düşsün
   await checkRain();
   if (S.view !== "opts" || !S.pick || !S.drop || !S.route) return;
   const old = S.route.km;
@@ -2259,6 +2262,7 @@ function chime(kind) {
 paintRate(); renderHome(); paintMe(); show("home");
 initMap().then(() => { if (S.pos) panTo(S.pos, 17); });
 permFlow(); loadSettings(); watchCampaigns();
+setInterval(() => { if (!document.hidden && (S.view === "home" || S.view === "opts")) loadSettings(); }, 120000);   // admin dəyişikliyi 2 dəqiqəyə gəlsin
 /* Bankdan qayıdış */
 (() => { const q = new URLSearchParams(location.search); if (q.get("pay")) { setTimeout(() => toast(q.get("pay") === "ok" ? "✅ Kart uğurla əlavə olundu" : "❌ Kart əlavə olunmadı", 4500), 1500); history.replaceState(null, "", location.pathname); } })();
 if (S.rideId && !S.me) { /* giriş gələndə watchRide çağırılacaq */ }
