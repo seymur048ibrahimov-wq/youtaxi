@@ -77,4 +77,4 @@ Bundan sonra:
 - **Onlayn ödəniş:** kart məlumatları bizdə saxlanmır, yalnız maska və Epoint `card_id` saxlanır (PCI DSS tələbi).
 
 ## Kolleksiyalar
-`settings/taxi`, `taxiRides`, `taxiDriverProfiles`, `taxiDriverDocs`, `taxiDrivers`, `taxiPromos`, `promoCampaigns`, `taxiWallets`, `taxiWalletTx`, `taxiCards`, `taxiWithdrawals`, `taxiPayments` (yalnız Functions). Qaydalar: `yousurucu/firestore.taxi.rules`.
+`settings/taxi`, `taxiRides`, `taxiDriverProfiles`, `taxiDriverDocs`, `taxiDrivers`, `taxiPromos`, `promoCampaigns`, `taxiWallets`, `taxiWalletTx`, `taxiCards`, `taxiWithdrawals`, `taxiRides/{id}/msgs` (çat), `taxiSos` (SOS), `taxiPayments` (yalnız Functions). Qaydalar: `yousurucu/firestore.taxi.rules`.

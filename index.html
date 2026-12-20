@@ -657,7 +657,7 @@ textarea.inp{height:auto;padding:12px 16px;min-height:80px}
    ===================================================================== */
 import { initializeApp } from "firebase/app";
 import { getAuth, onAuthStateChanged, GoogleAuthProvider, OAuthProvider, signInWithPopup, signInWithRedirect, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, updateProfile, signOut, deleteUser } from "firebase/auth";
-import { getFirestore, doc, getDoc, setDoc, addDoc, updateDoc, collection, onSnapshot, query, where, getDocs, serverTimestamp, limit, deleteDoc, runTransaction } from "firebase/firestore";
+import { getFirestore, doc, getDoc, setDoc, addDoc, updateDoc, collection, onSnapshot, query, where, getDocs, serverTimestamp, limit, deleteDoc, runTransaction, orderBy } from "firebase/firestore";
 import { getFunctions, httpsCallable } from "firebase/functions";
 
 const firebaseConfig = {
@@ -1882,7 +1882,51 @@ $("orderBtn").onclick = async () => {
   $("orderBtn").disabled = false;
 };
 let rideUnsub = null, drvUnsub = null, findTimer = null, tick = null;
+let chatUnsub = null; S.chat = []; S.chatOpen = false; S.chatSeen = 0;
+function paintChatBadge() {
+  const b = $("aMsg"); if (!b) return;
+  const un = S.chat.filter((m) => m.role === "driver").length - S.chatSeen;
+  let bd = b.querySelector(".cbadge");
+  if (un > 0) { if (!bd) { bd = document.createElement("span"); bd.className = "cbadge"; bd.style.cssText = "position:absolute;top:2px;right:8px;background:#ff3b6b;color:#fff;border-radius:10px;font-size:11px;font-weight:800;padding:1px 6px"; b.style.position = "relative"; b.appendChild(bd); } bd.textContent = un; }
+  else if (bd) bd.remove();
+}
+function watchChat(id) {
+  if (chatUnsub) chatUnsub();
+  let first = true;
+  chatUnsub = onSnapshot(query(collection(db, "taxiRides", id, "msgs"), orderBy("atMs")), (qs) => {
+    const prevN = S.chat.filter((m) => m.role === "driver").length;
+    S.chat = qs.docs.map((d) => ({ id: d.id, ...d.data() }));
+    const nowN = S.chat.filter((m) => m.role === "driver").length;
+    if (S.chatOpen) { S.chatSeen = nowN; paintChat(); }
+    else if (!first && nowN > prevN) { const m = S.chat.filter((x) => x.role === "driver").pop(); toast("💬 Sürücü: " + (m.text || ""), 3500); sysNotify("Sürücü: " + (m.text || "")); chime("found"); if (navigator.vibrate) navigator.vibrate([80, 40, 80]); }
+    first = false; paintChatBadge();
+  }, () => {});
+}
+function paintChat() {
+  const bx = $("chatBox"); if (!bx) return;
+  bx.innerHTML = S.chat.length ? S.chat.map((m) => `<div style="display:flex;justify-content:${m.role === "customer" ? "flex-end" : "flex-start"};margin:6px 0"><div style="max-width:80%;padding:9px 13px;border-radius:16px;font-size:14.5px;${m.role === "customer" ? "background:linear-gradient(135deg,#ffd34d,#f5a000);color:#1a1200" : "background:rgba(255,255,255,.09);color:var(--tx,#fff)"}">${esc(m.text)}<div style="font-size:10.5px;opacity:.6;margin-top:3px">${new Date(m.atMs || Date.now()).toLocaleTimeString("az", { hour: "2-digit", minute: "2-digit" })}</div></div></div>`).join("") : `<p style="color:var(--mut);text-align:center;font-size:13px;margin-top:30px">Sürücüyə mesaj yazın</p>`;
+  bx.scrollTop = bx.scrollHeight;
+}
+async function sendChat(text) {
+  text = (text || "").trim().slice(0, 300); if (!text || !S.ride || !auth.currentUser) return;
+  try { await addDoc(collection(db, "taxiRides", S.ride.id, "msgs"), { from: auth.currentUser.uid, role: "customer", text, atMs: Date.now() }); } catch (e) { toast("Mesaj göndərilmədi"); }
+}
+function chatModal() {
+  S.chatOpen = true; S.chatSeen = S.chat.filter((m) => m.role === "driver").length; paintChatBadge();
+  const d = (S.ride && S.ride.driver) || {};
+  modal("💬 " + esc(d.name || "Sürücü"), `<div id="chatBox" style="height:48vh;overflow:auto;padding:4px 2px"></div>
+  <div style="display:flex;gap:8px;overflow:auto;padding:8px 0">${["Buradayam", "2 dəqiqəyə çıxıram", "Zəhmət olmasa gözləyin", "Harada dayanmısınız?"].map((q) => `<button class="ghost qk" style="white-space:nowrap;width:auto;padding:8px 12px;margin:0;font-size:13px">${q}</button>`).join("")}</div>
+  <div style="display:flex;gap:8px"><input id="chatIn" maxlength="300" placeholder="Mesaj yazın..." style="flex:1"><button class="cta" id="chatSend" style="width:auto;padding:0 18px;margin:0">➤</button></div>`, () => {
+    paintChat();
+    const go = () => { const v = $("chatIn").value; $("chatIn").value = ""; sendChat(v); };
+    $("chatSend").onclick = go; $("chatIn").onkeydown = (e) => { if (e.key === "Enter") go(); };
+    document.querySelectorAll(".qk").forEach((b) => b.onclick = () => sendChat(b.textContent));
+    $("mx").addEventListener("click", () => { S.chatOpen = false; });
+    $("mdl").addEventListener("click", (e) => { if (e.target.id === "mdl") S.chatOpen = false; });
+  });
+}
 function watchRide(id) {
+  watchChat(id);
   if (rideUnsub) rideUnsub();
   rideUnsub = onSnapshot(doc(db, "taxiRides", id), (d) => {
     if (!d.exists()) { endRide(); return; }
@@ -1948,6 +1992,7 @@ const permStateSync = {};
 function endRide() {
   if (rideUnsub) { rideUnsub(); rideUnsub = null; } if (drvUnsub) { drvUnsub(); drvUnsub = null; }
   clearInterval(findTimer); clearInterval(tick); keepAwake(false);
+  if (chatUnsub) { chatUnsub(); chatUnsub = null; } S.chat = []; S.chatOpen = false; S.chatSeen = 0; paintChatBadge();
   S.ride = null; S.rideId = null; localStorage.removeItem("bgtRide"); localStorage.removeItem("bgtMeter");
   S.meter = null; S.etaRoute = null; S.drvPos = null; S.drvId = null; S.offWarn = false;
   if (radarMk) { radarMk.setMap(null); radarMk = null; } if (driverMk) { driverMk.setMap(null); driverMk = null; }
@@ -2103,16 +2148,18 @@ function cancelFlow() {
 }
 $("cancelFind").onclick = cancelFlow; $("cancelRide").onclick = cancelFlow;
 $("aCall").onclick = () => { const p = S.ride && S.ride.driver && S.ride.driver.phone; if (p) location.href = "tel:" + p; else toast("Sürücünün nömrəsi hələ yoxdur"); };
-$("aMsg").onclick = () => { const p = S.ride && S.ride.driver && S.ride.driver.phone; if (p) location.href = "sms:" + p; else toast("Sürücünün nömrəsi hələ yoxdur"); };
+$("aMsg").onclick = () => { if (S.ride && S.ride.driver) chatModal(); else toast("Sürücü hələ təyin olunmayıb"); };
 $("aShare").onclick = () => { const d = (S.ride && S.ride.driver) || {}; shareLoc(`YouTaxi ilə yoldayam — ${[d.color, d.car].filter(Boolean).join(" ")} ${d.plate || ""}, sürücü ${d.name || ""}. Yerim`); };
-$("aSos").onclick = () => modal("🆘 Təcili yardım", `<p style="color:var(--mut);font-size:13.5px;margin:0 0 12px">Təhlükədə olduğunuzu hiss edirsinizsə, dərhal 112-yə zəng edin.</p>
+const sosLog = () => { try { const p = S.pos || S.pick || {}; addDoc(collection(db, "taxiSos"), { uid: auth.currentUser.uid, rideId: (S.ride && S.ride.id) || "", role: "customer", lat: p.lat || 0, lng: p.lng || 0, text: `Sərnişin SOS: ${(S.ride && S.ride.driver && S.ride.driver.name) || ""} ${(S.ride && S.ride.driver && S.ride.driver.plate) || ""}`.slice(0, 400), atMs: Date.now() }); } catch (e) {} };
+$("aSos").onclick = () => { sosLog(); sosModal(); };
+function sosModal() { modal("🆘 Təcili yardım", `<p style="color:var(--mut);font-size:13.5px;margin:0 0 12px">Təhlükədə olduğunuzu hiss edirsinizsə, dərhal 112-yə zəng edin.</p>
   <a class="cta danger" href="tel:112" style="text-decoration:none">📞 112-yə zəng et</a>
   ${S.prof.taxi && S.prof.taxi.trusted ? `<button class="ghost" id="sosT">Etibarlı şəxsə yerimi göndər</button>` : `<button class="ghost" id="sosSet">Etibarlı şəxs əlavə et</button>`}
   <button class="ghost" id="sosSh">Yerimi paylaş</button>`, () => {
   if ($("sosT")) $("sosT").onclick = () => { const p = S.pos || S.pick; const d = (S.ride && S.ride.driver) || {}; location.href = `sms:${S.prof.taxi.trusted}?body=${encodeURIComponent(`Təcili! YouTaxi: ${d.car || ""} ${d.plate || ""}, sürücü ${d.name || ""}. Yerim: https://maps.google.com/?q=${p.lat},${p.lng}`)}`; };
   if ($("sosSet")) $("sosSet").onclick = () => profileModal();
   $("sosSh").onclick = () => shareLoc("Təcili — mənim yerim");
-});
+}); }
 
 /* Qiymətləndirmə */
 let stars = 5, tip = 0;
